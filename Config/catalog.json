@@ -1,0 +1,250 @@
+{
+  "values": [
+    {
+      "id": "secondHand",
+      "area": "environment",
+      "points": 1,
+      "title": {
+        "en": "Second hand and reuse",
+        "de": "Secondhand und Wiederverwendung",
+        "cs": "Z druhé ruky a znovuvyužití",
+        "sk": "Z druhej ruky a opätovné využitie"
+      },
+      "explanation": {
+        "en": "Giving things a second life saves resources and reduces waste.",
+        "de": "Dingen ein zweites Leben zu geben, spart Ressourcen und vermeidet Abfall.",
+        "cs": "Dát věcem druhý život šetří zdroje a snižuje množství odpadu.",
+        "sk": "Dať veciam druhý život šetrí zdroje a znižuje množstvo odpadu."
+      }
+    },
+    {
+      "id": "charity",
+      "area": "charity",
+      "points": 1,
+      "title": {
+        "en": "Supports a charity",
+        "de": "Unterstützt einen guten Zweck",
+        "cs": "Podporuje charitu",
+        "sk": "Podporuje charitu"
+      },
+      "explanation": {
+        "en": "This shop raises money for a charity.",
+        "de": "Dieses Geschäft sammelt Geld für einen guten Zweck.",
+        "cs": "Tento obchod získává peníze na charitu.",
+        "sk": "Tento obchod získava peniaze na charitu."
+      }
+    },
+    {
+      "id": "localFood",
+      "area": "environment",
+      "points": 0.5,
+      "title": {
+        "en": "Local food",
+        "de": "Regionale Lebensmittel",
+        "cs": "Místní potraviny",
+        "sk": "Miestne potraviny"
+      },
+      "explanation": {
+        "en": "Farm shops and markets often sell food grown nearby.",
+        "de": "Hofläden und Märkte verkaufen oft Lebensmittel aus der Umgebung.",
+        "cs": "Farmářské obchody a trhy často prodávají potraviny z okolí.",
+        "sk": "Farmárske obchody a trhy často predávajú potraviny z okolia."
+      }
+    },
+    {
+      "id": "organic",
+      "area": "environment",
+      "points": 1,
+      "title": {
+        "en": "Organic only",
+        "de": "Nur Bio",
+        "cs": "Pouze bio",
+        "sk": "Iba bio"
+      },
+      "explanation": {
+        "en": "Everything sold here is listed as organic.",
+        "de": "Alles, was hier verkauft wird, ist als Bio eingetragen.",
+        "cs": "Vše, co se zde prodává, je vedeno jako bio.",
+        "sk": "Všetko, čo sa tu predáva, je vedené ako bio."
+      }
+    },
+    {
+      "id": "fairTrade",
+      "area": "workers",
+      "points": 1,
+      "title": {
+        "en": "Fair trade only",
+        "de": "Nur fairer Handel",
+        "cs": "Pouze fair trade",
+        "sk": "Iba fair trade"
+      },
+      "explanation": {
+        "en": "Everything sold here is listed as fair trade.",
+        "de": "Alles, was hier verkauft wird, ist als fair gehandelt eingetragen.",
+        "cs": "Vše, co se zde prodává, je vedeno jako fair trade.",
+        "sk": "Všetko, čo sa tu predáva, je vedené ako fair trade."
+      }
+    },
+    {
+      "id": "vegan",
+      "area": "animals",
+      "points": 1,
+      "title": {
+        "en": "Fully vegan",
+        "de": "Rein vegan",
+        "cs": "Plně veganské",
+        "sk": "Plne vegánske"
+      },
+      "explanation": {
+        "en": "This place is listed as serving or selling only vegan food.",
+        "de": "Dieser Ort ist als rein vegan eingetragen.",
+        "cs": "Toto místo je vedeno jako čistě veganské.",
+        "sk": "Toto miesto je vedené ako čisto vegánske."
+      }
+    },
+    {
+      "id": "animalShelter",
+      "area": "animals",
+      "points": 1.5,
+      "title": {
+        "en": "Helps animals",
+        "de": "Hilft Tieren",
+        "cs": "Pomáhá zvířatům",
+        "sk": "Pomáha zvieratám"
+      },
+      "explanation": {
+        "en": "A shelter or sanctuary that cares for animals.",
+        "de": "Ein Tierheim oder eine Auffangstation, die sich um Tiere kümmert.",
+        "cs": "Útulek nebo záchranná stanice, která se stará o zvířata.",
+        "sk": "Útulok alebo záchranná stanica, ktorá sa stará o zvieratá."
+      }
+    },
+    {
+      "id": "fastFashion",
+      "area": "environment",
+      "points": -0.5,
+      "title": {
+        "en": "Fast fashion",
+        "de": "Fast Fashion",
+        "cs": "Rychlá móda",
+        "sk": "Rýchla móda"
+      },
+      "explanation": {
+        "en": "Clothing made quickly and in large amounts to follow trends. This describes the business model, not a specific event.",
+        "de": "Kleidung, die schnell und in großen Mengen nach aktuellen Trends hergestellt wird. Das beschreibt das Geschäftsmodell, kein bestimmtes Ereignis.",
+        "cs": "Oblečení vyráběné rychle a ve velkém množství podle trendů. Popisuje to obchodní model, ne konkrétní událost.",
+        "sk": "Oblečenie vyrábané rýchlo a vo veľkom množstve podľa trendov. Opisuje to obchodný model, nie konkrétnu udalosť."
+      }
+    }
+  ],
+  "tips": [
+    {
+      "id": "repair",
+      "text": {
+        "en": "A small repair can give something you love many more years.",
+        "de": "Eine kleine Reparatur schenkt einem Lieblingsstück oft viele weitere Jahre.",
+        "cs": "Malá oprava může oblíbené věci přidat spoustu dalších let.",
+        "sk": "Malá oprava môže obľúbenej veci pridať veľa ďalších rokov."
+      }
+    },
+    {
+      "id": "reusableBag",
+      "text": {
+        "en": "A bag and a bottle from home save a lot of packaging over a year.",
+        "de": "Eine eigene Tasche und Flasche sparen übers Jahr viel Verpackung.",
+        "cs": "Vlastní taška a láhev ušetří za rok spoustu obalů.",
+        "sk": "Vlastná taška a fľaša ušetria za rok veľa obalov."
+      }
+    },
+    {
+      "id": "secondHandFirst",
+      "text": {
+        "en": "Second-hand shops often have just what you need, and nothing new has to be made.",
+        "de": "Secondhandläden haben oft genau das Richtige, und nichts muss neu hergestellt werden.",
+        "cs": "V second handu často najdete přesně to, co potřebujete, a nic nového se nemusí vyrábět.",
+        "sk": "V second hande často nájdete presne to, čo potrebujete, a nič nové sa nemusí vyrábať."
+      }
+    },
+    {
+      "id": "recycling",
+      "text": {
+        "en": "Recycling rules differ from town to town, so a quick look at yours helps a lot.",
+        "de": "Recyclingregeln sind von Ort zu Ort verschieden, ein kurzer Blick auf die eigenen hilft viel.",
+        "cs": "Pravidla třídění se liší město od města, takže se vyplatí podívat se na ta vaše.",
+        "sk": "Pravidlá triedenia sa líšia mesto od mesta, takže sa oplatí pozrieť sa na tie vaše."
+      }
+    },
+    {
+      "id": "litter",
+      "text": {
+        "en": "Picking up a few pieces of litter on a walk makes the place nicer for everyone.",
+        "de": "Ein paar Stücke Müll beim Spaziergang aufzuheben, macht den Ort für alle schöner.",
+        "cs": "Pár kousků odpadu sebraných na procházce udělá místo hezčí pro všechny.",
+        "sk": "Pár kúskov odpadu pozbieraných na prechádzke urobí miesto krajším pre všetkých."
+      }
+    },
+    {
+      "id": "donateClothes",
+      "text": {
+        "en": "Clothes you no longer wear could be someone else's favourite.",
+        "de": "Kleidung, die du nicht mehr trägst, kann das Lieblingsstück von jemand anderem werden.",
+        "cs": "Oblečení, které už nenosíte, může být pro někoho dalšího oblíbeným kouskem.",
+        "sk": "Oblečenie, ktoré už nenosíte, môže byť pre niekoho iného obľúbeným kúskom."
+      }
+    },
+    {
+      "id": "mealPlan",
+      "text": {
+        "en": "Planning a few meals ahead means less food ends up in the bin.",
+        "de": "Wer ein paar Mahlzeiten vorausplant, wirft weniger Lebensmittel weg.",
+        "cs": "Když si naplánujete pár jídel dopředu, méně potravin skončí v koši.",
+        "sk": "Keď si naplánujete pár jedál dopredu, menej potravín skončí v koši."
+      }
+    },
+    {
+      "id": "seasonal",
+      "text": {
+        "en": "Fruit and vegetables in season often taste better and travel less.",
+        "de": "Obst und Gemüse der Saison schmeckt oft besser und reist weniger weit.",
+        "cs": "Sezónní ovoce a zelenina často chutnají lépe a cestují kratší dobu.",
+        "sk": "Sezónne ovocie a zelenina často chutia lepšie a cestujú kratšie."
+      }
+    },
+    {
+      "id": "charityShop",
+      "text": {
+        "en": "A visit to a local charity shop helps a good cause and may bring a nice find.",
+        "de": "Ein Besuch im Sozialkaufhaus vor Ort hilft einem guten Zweck und bringt vielleicht einen schönen Fund.",
+        "cs": "Návštěva místního charitativního obchodu pomůže dobré věci a možná přinese hezký úlovek.",
+        "sk": "Návšteva miestneho charitatívneho obchodu pomôže dobrej veci a možno prinesie pekný úlovok."
+      }
+    },
+    {
+      "id": "askShelter",
+      "text": {
+        "en": "Animal shelters are often glad of blankets, food or an hour of your time.",
+        "de": "Tierheime freuen sich oft über Decken, Futter oder eine Stunde deiner Zeit.",
+        "cs": "Útulky často ocení deky, krmivo nebo hodinu vašeho času.",
+        "sk": "Útulky často ocenia deky, krmivo alebo hodinu vášho času."
+      }
+    },
+    {
+      "id": "shortTrips",
+      "text": {
+        "en": "Short trips on foot or by bike are good for you and for the air.",
+        "de": "Kurze Wege zu Fuß oder mit dem Rad tun dir und der Luft gut.",
+        "cs": "Krátké cesty pěšky nebo na kole prospějí vám i ovzduší.",
+        "sk": "Krátke cesty pešo alebo na bicykli prospejú vám aj ovzdušiu."
+      }
+    },
+    {
+      "id": "borrowTools",
+      "text": {
+        "en": "Many tools are used only a few times, so borrowing one can be enough.",
+        "de": "Viele Werkzeuge werden nur wenige Male benutzt, da reicht oft das Ausleihen.",
+        "cs": "Spousta nářadí se použije jen párkrát, takže často stačí si ho půjčit.",
+        "sk": "Veľa náradia sa použije len párkrát, takže často stačí si ho požičať."
+      }
+    }
+  ]
+}
