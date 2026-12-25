@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v15)],
     targets: [
         .target(name: "EthicoolRobot"),
+        .executableTarget(name: "ethicool-robot", dependencies: ["EthicoolRobot"]),
         .testTarget(name: "EthicoolRobotTests", dependencies: ["EthicoolRobot"])
     ],
     swiftLanguageModes: [.v6]

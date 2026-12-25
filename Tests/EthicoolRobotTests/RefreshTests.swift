@@ -15,7 +15,7 @@ struct RefreshTests {
 
     /// Saves one row for every category, all on the same day.
     private func fill(_ store: SnapshotStore, date: String) throws {
-        for category in Category.allCases { try store.save(makeRows(1), for: category, date: date) }
+        for category in PlaceCategory.allCases { try store.save(makeRows(1), for: category, date: date) }
     }
 
     @Test func firstDownloadNeedsNoOldData() async throws {
@@ -85,6 +85,41 @@ struct RefreshTests {
         }
     }
 
+    @Test func manyFailingCategoriesDoNotStopTheOthers() async throws {
+        try await withTemporaryDirectory { directory in
+            let store = SnapshotStore(directory: directory)
+            try fill(store, date: "2026-12-20")
+            for category in [PlaceCategory.organic, .fairTrade, .vegan] {
+                try store.save(makeRows(1), for: category, date: "2026-12-01")
+            }
+            let server = FakeServer { body in
+                let fails = ["organic", "fair_trade", "vegan"].contains { body.contains($0) }
+                return fails ? ("busy", 502) : (OverpassTable.text(from: makeRows(1)), 200)
+            }
+
+            var refreshed: Set<PlaceCategory> = []
+            for day in 10...31 {
+                if let category = try? await refresh(server, store).refreshOldest(today: "2027-01-\(day)") {
+                    refreshed.insert(category)
+                }
+            }
+
+            #expect(refreshed == [.animalShelter, .charity, .secondHand, .localFood, .fastFashion])
+        }
+    }
+
+    @Test func refusesAnEmptyDownload() async throws {
+        try await withTemporaryDirectory { directory in
+            let store = SnapshotStore(directory: directory)
+
+            await #expect(throws: RefreshError.empty) {
+                try await refresh(server(returning: []), store).refresh(.organic, today: today)
+            }
+            let saved = try store.load(.organic)
+            #expect(saved == nil)
+        }
+    }
+
     @Test func givesUpAfterThreeCategories() async throws {
         try await withTemporaryDirectory { directory in
             let server = FakeServer { _ in ("busy", 502) }
@@ -104,11 +139,11 @@ struct RefreshTests {
             }
 
             let failures = await refresh(server, store).refreshAll(today: today)
-            let missing = try Category.allCases.filter { try store.load($0) == nil }
+            let missing = try PlaceCategory.allCases.filter { try store.load($0) == nil }
 
             #expect(Array(failures.keys) == [.fairTrade])
             #expect(missing == [.fairTrade])
-            #expect(server.pauses == Array(repeating: .seconds(30), count: Category.allCases.count - 1))
+            #expect(server.pauses == Array(repeating: .seconds(30), count: PlaceCategory.allCases.count - 1))
         }
     }
 

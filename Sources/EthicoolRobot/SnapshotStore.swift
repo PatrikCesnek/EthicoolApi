@@ -16,7 +16,7 @@ public struct SnapshotStore: Sendable {
     }
 
     /// Returns nil for a category that was never downloaded or whose file was deleted on purpose.
-    public func load(_ category: Category) throws -> Snapshot? {
+    public func load(_ category: PlaceCategory) throws -> Snapshot? {
         let url = tableURL(category)
         guard FileManager.default.fileExists(atPath: url.path), let date = try dates()[category.rawValue] else {
             return nil
@@ -25,7 +25,7 @@ public struct SnapshotStore: Sendable {
     }
 
     /// Writes the date last, so an interrupted save is repeated instead of trusted.
-    public func save(_ rows: [OSMRow], for category: Category, date: String) throws {
+    public func save(_ rows: [OSMRow], for category: PlaceCategory, date: String) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try Data(OverpassTable.text(from: rows).utf8).write(to: tableURL(category), options: .atomic)
 
@@ -36,7 +36,7 @@ public struct SnapshotStore: Sendable {
         try encoder.encode(dates).write(to: datesURL, options: .atomic)
     }
 
-    private func tableURL(_ category: Category) -> URL {
+    private func tableURL(_ category: PlaceCategory) -> URL {
         directory.appending(path: "\(category.rawValue).tsv")
     }
 

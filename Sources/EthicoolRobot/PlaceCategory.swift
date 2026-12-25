@@ -1,11 +1,11 @@
 /// A kind of place the robot collects. The order decides which icon a place gets when several fit: first wins.
-public enum Category: String, CaseIterable, Codable, Sendable {
+public enum PlaceCategory: String, CaseIterable, Codable, Sendable {
     case animalShelter, charity, secondHand, organic, fairTrade, vegan, localFood, fastFashion
 
     /// The catalog values a place in this category earns.
     public var valueIDs: [String] {
         switch self {
-        case .charity: [rawValue, Category.secondHand.rawValue]
+        case .charity: [rawValue, PlaceCategory.secondHand.rawValue]
         default: [rawValue]
         }
     }

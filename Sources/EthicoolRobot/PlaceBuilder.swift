@@ -13,7 +13,7 @@ public struct Place: Codable, Equatable, Sendable {
     public let name: String?
     public let lat: Double
     public let lon: Double
-    public let category: Category
+    public let category: PlaceCategory
     public let score: Double
     public let facts: [Fact]
 }
@@ -32,19 +32,19 @@ public struct PlaceBuilder: Sendable {
         brandSources = Dictionary(uniqueKeysWithValues: brands.map { ($0.wikidata, $0.source) })
     }
 
-    public func places(from snapshots: [Category: Snapshot]) -> [Place] {
+    public func places(from snapshots: [PlaceCategory: Snapshot]) -> [Place] {
         mergeNeighbours(drafts(from: snapshots)).map(place).sorted { $0.id < $1.id }
     }
 
     private struct Draft {
         var row: OSMRow
         /// In category order, so the first one decides the icon.
-        var evidence: [(category: Category, source: URL, date: String)]
+        var evidence: [(category: PlaceCategory, source: URL, date: String)]
     }
 
-    private func drafts(from snapshots: [Category: Snapshot]) -> [Draft] {
+    private func drafts(from snapshots: [PlaceCategory: Snapshot]) -> [Draft] {
         var drafts: [String: Draft] = [:]
-        for category in Category.allCases {
+        for category in PlaceCategory.allCases {
             guard let snapshot = snapshots[category] else { continue }
             for row in snapshot.rows {
                 guard let source = source(of: row, in: category) else { continue }
@@ -54,7 +54,7 @@ public struct PlaceBuilder: Sendable {
         return Array(drafts.values)
     }
 
-    private func source(of row: OSMRow, in category: Category) -> URL? {
+    private func source(of row: OSMRow, in category: PlaceCategory) -> URL? {
         category == .fastFashion
             ? row.brand.flatMap { brandSources[$0] }
             : URL(string: "https://www.openstreetmap.org/\(row.id)")
@@ -90,7 +90,7 @@ public struct PlaceBuilder: Sendable {
     }
 
     private func place(from draft: Draft) -> Place {
-        let order = Category.allCases
+        let order = PlaceCategory.allCases
         let evidence = order.flatMap { category in draft.evidence.filter { $0.category == category } }
         var facts: [Fact] = []
         for item in evidence {

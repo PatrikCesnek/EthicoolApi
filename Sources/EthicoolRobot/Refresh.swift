@@ -1,6 +1,7 @@
 import Foundation
 
 public enum RefreshError: Error, Equatable {
+    case empty
     case shrank(from: Int, to: Int)
 }
 
@@ -8,7 +9,8 @@ public enum RefreshError: Error, Equatable {
 public struct Refresh: Sendable {
     /// Fresh data must keep at least this share of the saved places. A bigger drop is more likely an error than reality.
     private static let minimumShare = 0.8
-    private static let maximumAttempts = 3
+    private static let oldestAttempts = 2
+    private static let secondsPerDay = 86_400.0
     private static let pauseBetweenCategories = Duration.seconds(30)
 
     private let downloader: Downloader
@@ -21,20 +23,21 @@ public struct Refresh: Sendable {
         self.brands = brands
     }
 
-    public func refresh(_ category: Category, today: String) async throws {
+    public func refresh(_ category: PlaceCategory, today: String) async throws {
         let query = OverpassTable.query(filters: category.filters(brands: brands))
         let rows = try OverpassTable.rows(from: await downloader.table(query: query))
+        guard !rows.isEmpty else { throw RefreshError.empty }
         if let saved = try store.load(category)?.rows.count, Double(rows.count) < Double(saved) * Self.minimumShare {
             throw RefreshError.shrank(from: saved, to: rows.count)
         }
         try store.save(rows, for: category, date: today)
     }
 
-    /// Refreshes the category with the oldest data. Moves on to the next one if it fails,
-    /// so one broken category cannot hold back the others.
-    public func refreshOldest(today: String) async throws -> Category {
-        let candidates = try categoriesByAge().prefix(Self.maximumAttempts)
-        for category in candidates.dropLast() {
+    /// Refreshes the category with the oldest data. If the two oldest fail, it tries one of the others,
+    /// a different one each day, so broken categories cannot hold back the rest.
+    public func refreshOldest(today: String) async throws -> PlaceCategory {
+        let byAge = try categoriesByAge()
+        for category in byAge.prefix(Self.oldestAttempts) {
             do {
                 try await refresh(category, today: today)
                 return category
@@ -42,17 +45,19 @@ public struct Refresh: Sendable {
                 print("\(category.rawValue) failed: \(error)")
             }
         }
-        let last = candidates[candidates.endIndex - 1]
-        try await refresh(last, today: today)
-        return last
+        let others = Array(byAge.dropFirst(Self.oldestAttempts))
+        let dayNumber = Int(try Self.day(today).timeIntervalSince1970 / Self.secondsPerDay)
+        let category = others[dayNumber % others.count]
+        try await refresh(category, today: today)
+        return category
     }
 
     /// Refreshes everything and returns what failed.
-    public func refreshAll(today: String) async -> [Category: any Error] {
-        var failures: [Category: any Error] = [:]
-        for category in Category.allCases {
+    public func refreshAll(today: String) async -> [PlaceCategory: any Error] {
+        var failures: [PlaceCategory: any Error] = [:]
+        for category in PlaceCategory.allCases {
             do {
-                if category != Category.allCases.first { try await downloader.sleep(Self.pauseBetweenCategories) }
+                if category != PlaceCategory.allCases.first { try await downloader.sleep(Self.pauseBetweenCategories) }
                 try await refresh(category, today: today)
             } catch {
                 failures[category] = error
@@ -62,16 +67,16 @@ public struct Refresh: Sendable {
     }
 
     /// Categories whose data is older than the limit or missing.
-    public func outdated(today: String, limitInDays: Int) throws -> [Category] {
-        let limit = try Self.day(today).addingTimeInterval(-Double(limitInDays) * 86_400)
-        return try Category.allCases.filter { category in
+    public func outdated(today: String, limitInDays: Int) throws -> [PlaceCategory] {
+        let limit = try Self.day(today).addingTimeInterval(-Double(limitInDays) * Self.secondsPerDay)
+        return try PlaceCategory.allCases.filter { category in
             guard let date = try store.load(category)?.date else { return true }
             return try Self.day(date) < limit
         }
     }
 
-    private func categoriesByAge() throws -> [Category] {
-        try Category.allCases
+    private func categoriesByAge() throws -> [PlaceCategory] {
+        try PlaceCategory.allCases
             .map { (category: $0, date: try store.load($0)?.date ?? "") }
             .sorted { $0.date < $1.date }
             .map(\.category)
