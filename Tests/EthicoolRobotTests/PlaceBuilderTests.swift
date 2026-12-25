@@ -9,7 +9,7 @@ struct PlaceBuilderTests {
         OSMRow(id: id, latitude: latitude, longitude: longitude, name: name, brand: brand)
     }
 
-    private func places(_ rows: [EthicoolRobot.Category: [OSMRow]]) throws -> [Place] {
+    private func places(_ rows: [PlaceCategory: [OSMRow]]) throws -> [Place] {
         PlaceBuilder(catalog: try Fixtures.catalog(), brands: try Fixtures.brands())
             .places(from: rows.mapValues { Snapshot(rows: $0, date: date) })
     }

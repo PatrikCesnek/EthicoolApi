@@ -1,0 +1,66 @@
+name: Refresh
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Refresh every category instead of the oldest one
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/checkout@v7
+        with:
+          ref: data
+          path: work/data
+
+      - name: Build
+        run: swift build -c release --product ethicool-robot
+
+      # A failed download is fine: the saved data is published and the last step reports old data.
+      - name: Refresh
+        continue-on-error: true
+        run: .build/release/ethicool-robot refresh ${{ inputs.all && '--all' || '' }} --data work/data
+
+      - name: Save data
+        working-directory: work/data
+        run: |
+          git config user.name "ethicool-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "data: refresh places"
+          git push
+
+      - name: Create files
+        run: .build/release/ethicool-robot publish --data work/data --output work/site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: work/site
+      - uses: actions/deploy-pages@v5
+        id: deploy
+
+      # Fails on purpose when data is too old, so GitHub sends an email.
+      - name: Check age
+        run: .build/release/ethicool-robot check --data work/data

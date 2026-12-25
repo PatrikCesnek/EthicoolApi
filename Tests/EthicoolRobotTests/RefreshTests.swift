@@ -15,7 +15,7 @@ struct RefreshTests {
 
     /// Saves one row for every category, all on the same day.
     private func fill(_ store: SnapshotStore, date: String) throws {
-        for category in Category.allCases { try store.save(makeRows(1), for: category, date: date) }
+        for category in PlaceCategory.allCases { try store.save(makeRows(1), for: category, date: date) }
     }
 
     @Test func firstDownloadNeedsNoOldData() async throws {
@@ -104,11 +104,11 @@ struct RefreshTests {
             }
 
             let failures = await refresh(server, store).refreshAll(today: today)
-            let missing = try Category.allCases.filter { try store.load($0) == nil }
+            let missing = try PlaceCategory.allCases.filter { try store.load($0) == nil }
 
             #expect(Array(failures.keys) == [.fairTrade])
             #expect(missing == [.fairTrade])
-            #expect(server.pauses == Array(repeating: .seconds(30), count: Category.allCases.count - 1))
+            #expect(server.pauses == Array(repeating: .seconds(30), count: PlaceCategory.allCases.count - 1))
         }
     }
 

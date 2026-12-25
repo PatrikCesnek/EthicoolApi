@@ -21,7 +21,7 @@ public struct Refresh: Sendable {
         self.brands = brands
     }
 
-    public func refresh(_ category: Category, today: String) async throws {
+    public func refresh(_ category: PlaceCategory, today: String) async throws {
         let query = OverpassTable.query(filters: category.filters(brands: brands))
         let rows = try OverpassTable.rows(from: await downloader.table(query: query))
         if let saved = try store.load(category)?.rows.count, Double(rows.count) < Double(saved) * Self.minimumShare {
@@ -32,7 +32,7 @@ public struct Refresh: Sendable {
 
     /// Refreshes the category with the oldest data. Moves on to the next one if it fails,
     /// so one broken category cannot hold back the others.
-    public func refreshOldest(today: String) async throws -> Category {
+    public func refreshOldest(today: String) async throws -> PlaceCategory {
         let candidates = try categoriesByAge().prefix(Self.maximumAttempts)
         for category in candidates.dropLast() {
             do {
@@ -48,11 +48,11 @@ public struct Refresh: Sendable {
     }
 
     /// Refreshes everything and returns what failed.
-    public func refreshAll(today: String) async -> [Category: any Error] {
-        var failures: [Category: any Error] = [:]
-        for category in Category.allCases {
+    public func refreshAll(today: String) async -> [PlaceCategory: any Error] {
+        var failures: [PlaceCategory: any Error] = [:]
+        for category in PlaceCategory.allCases {
             do {
-                if category != Category.allCases.first { try await downloader.sleep(Self.pauseBetweenCategories) }
+                if category != PlaceCategory.allCases.first { try await downloader.sleep(Self.pauseBetweenCategories) }
                 try await refresh(category, today: today)
             } catch {
                 failures[category] = error
@@ -62,16 +62,16 @@ public struct Refresh: Sendable {
     }
 
     /// Categories whose data is older than the limit or missing.
-    public func outdated(today: String, limitInDays: Int) throws -> [Category] {
+    public func outdated(today: String, limitInDays: Int) throws -> [PlaceCategory] {
         let limit = try Self.day(today).addingTimeInterval(-Double(limitInDays) * 86_400)
-        return try Category.allCases.filter { category in
+        return try PlaceCategory.allCases.filter { category in
             guard let date = try store.load(category)?.date else { return true }
             return try Self.day(date) < limit
         }
     }
 
-    private func categoriesByAge() throws -> [Category] {
-        try Category.allCases
+    private func categoriesByAge() throws -> [PlaceCategory] {
+        try PlaceCategory.allCases
             .map { (category: $0, date: try store.load($0)?.date ?? "") }
             .sorted { $0.date < $1.date }
             .map(\.category)
