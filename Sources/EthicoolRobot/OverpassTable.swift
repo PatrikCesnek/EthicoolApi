@@ -37,6 +37,16 @@ public enum OverpassTable {
         return places.compactMap(row)
     }
 
+    /// Writes places in the server's own format, so saved files pass the same checks as downloads.
+    public static func text(from rows: [OSMRow]) -> String {
+        let header = "@type\t@id\t@lat\t@lon\t@count\tname\tbrand:wikidata"
+        let places = rows.map { row in
+            let id = row.id.replacing("/", with: "\t")
+            return "\(id)\t\(row.latitude)\t\(row.longitude)\t\t\(row.name ?? "")\t\(row.brand ?? "")"
+        }
+        return ([header] + places + ["count\t0\t\t\t\(rows.count)\t\t"]).joined(separator: "\n") + "\n"
+    }
+
     private static func columns(of line: Substring) -> [Substring] {
         line.split(separator: "\t", omittingEmptySubsequences: false)
     }
