@@ -178,7 +178,7 @@
       "id": "litter",
       "text": {
         "en": "Picking up a few pieces of litter on a walk makes the place nicer for everyone.",
-        "de": "Ein paar Stücke Müll beim Spaziergang aufzuheben, macht den Ort für alle schöner.",
+        "de": "Beim Spaziergang etwas Müll aufzuheben, macht den Ort für alle schöner.",
         "cs": "Pár kousků odpadu sebraných na procházce udělá místo hezčí pro všechny.",
         "sk": "Pár kúskov odpadu pozbieraných na prechádzke urobí miesto krajším pre všetkých."
       }
@@ -188,7 +188,7 @@
       "text": {
         "en": "Clothes you no longer wear could be someone else's favourite.",
         "de": "Kleidung, die du nicht mehr trägst, kann das Lieblingsstück von jemand anderem werden.",
-        "cs": "Oblečení, které už nenosíte, může být pro někoho dalšího oblíbeným kouskem.",
+        "cs": "Oblečení, které už nenosíte, se může stát oblíbeným kouskem někoho jiného.",
         "sk": "Oblečenie, ktoré už nenosíte, môže byť pre niekoho iného obľúbeným kúskom."
       }
     },
@@ -205,9 +205,9 @@
       "id": "seasonal",
       "text": {
         "en": "Fruit and vegetables in season often taste better and travel less.",
-        "de": "Obst und Gemüse der Saison schmeckt oft besser und reist weniger weit.",
-        "cs": "Sezónní ovoce a zelenina často chutnají lépe a cestují kratší dobu.",
-        "sk": "Sezónne ovocie a zelenina často chutia lepšie a cestujú kratšie."
+        "de": "Obst und Gemüse der Saison schmeckt oft besser und hat kürzere Wege.",
+        "cs": "Sezónní ovoce a zelenina často chutnají lépe a necestují tak daleko.",
+        "sk": "Sezónne ovocie a zelenina často chutia lepšie a necestujú tak ďaleko."
       }
     },
     {
