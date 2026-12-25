@@ -21,6 +21,13 @@ struct PlaceCategoryTests {
         #expect(filters.first == #"[shop=clothes]["brand:wikidata"="Q188326"]"#)
     }
 
+    @Test func secondHandLeavesOutVehicleDealers() {
+        #expect(PlaceCategory.secondHand.filters(brands: []) == [
+            "[shop=second_hand]",
+            #"[second_hand=only][shop!~"^(car|car_repair|caravan|motorcycle|truck)$"]"#
+        ])
+    }
+
     @Test func localFoodCoversFarmShopsAndMarkets() {
         #expect(PlaceCategory.localFood.filters(brands: []) == ["[shop=farm]", "[amenity=marketplace]"])
     }

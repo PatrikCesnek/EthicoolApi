@@ -15,7 +15,11 @@ public enum PlaceCategory: String, CaseIterable, Codable, Sendable {
         switch self {
         case .animalShelter: ["[amenity=animal_shelter]"]
         case .charity: ["[shop=charity]"]
-        case .secondHand: ["[shop=second_hand]", "[second_hand=only]"]
+        // Used vehicle dealers are tagged second_hand=only too, but they are not what "reuse" means here.
+        case .secondHand: [
+            "[shop=second_hand]",
+            #"[second_hand=only][shop!~"^(car|car_repair|caravan|motorcycle|truck)$"]"#
+        ]
         case .organic: ["[organic=only]"]
         case .fairTrade: ["[fair_trade=only]"]
         case .vegan: [#"["diet:vegan"=only]"#]
