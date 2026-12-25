@@ -1,0 +1,31 @@
+import Foundation
+import Testing
+@testable import EthicoolRobot
+
+struct CatalogTests {
+    @Test func everyTextExistsInAllLanguages() throws {
+        let catalog = try Fixtures.catalog()
+        let texts = catalog.values.flatMap { [$0.title, $0.explanation] } + catalog.tips.map(\.text)
+
+        #expect(texts.count == 28)
+        for text in texts {
+            #expect(Set(text.keys) == ["en", "de", "cs", "sk"])
+            #expect(text.values.allSatisfy { !$0.isEmpty })
+        }
+    }
+
+    @Test func idsAreUnique() throws {
+        let catalog = try Fixtures.catalog()
+
+        #expect(Set(catalog.values.map(\.id)).count == catalog.values.count)
+        #expect(Set(catalog.tips.map(\.id)).count == catalog.tips.count)
+    }
+
+    @Test func everyFastFashionBrandHasASecureSource() throws {
+        let brands = try Fixtures.brands()
+
+        #expect(brands.count == 6)
+        #expect(brands.allSatisfy { $0.source.scheme == "https" })
+        #expect(brands.allSatisfy { $0.wikidata.wholeMatch(of: /Q\d+/) != nil })
+    }
+}
