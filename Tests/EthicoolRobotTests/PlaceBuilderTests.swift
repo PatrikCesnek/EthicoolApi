@@ -10,7 +10,7 @@ struct PlaceBuilderTests {
     }
 
     private func places(_ rows: [PlaceCategory: [OSMRow]]) throws -> [Place] {
-        PlaceBuilder(catalog: try Fixtures.catalog(), brands: try Fixtures.brands())
+        PlaceBuilder(catalog: try Fixtures.catalog(), brands: try Fixtures.brands(), charities: try Fixtures.charities())
             .places(from: rows.mapValues { Snapshot(rows: $0, date: date) })
     }
 
@@ -37,6 +37,25 @@ struct PlaceBuilderTests {
 
         #expect(place.facts.map(\.value) == ["charity", "secondHand"])
         #expect(place.score == 4.5)
+    }
+
+    @Test(arguments: ["Oxfam Bookshop", "THE SALVATION ARMY Thrift Store", "Emmaüs Niort", "Røde Kors butik"])
+    func aKnownCharityTaggedOnlyAsSecondHandIsACharity(name: String) throws {
+        let place = try #require(try places([.secondHand: [row("node/1", name)]]).first)
+
+        #expect(place.category == .charity)
+        #expect(place.score == 4.5)
+        #expect(place.facts.map(\.value) == ["charity", "secondHand"])
+        #expect(place.facts.map { $0.source.host() } == ["en.wikipedia.org", "www.openstreetmap.org"])
+    }
+
+    @Test func charityNamesCountOnlyForSecondHandShops() throws {
+        let places = try places([
+            .secondHand: [row("node/1", "Book Off"), row("node/2", nil)],
+            .localFood: [row("node/3", "Oxfam Market")]
+        ])
+
+        #expect(places.flatMap(\.facts).allSatisfy { $0.value != "charity" })
     }
 
     @Test func mergesThePointAndTheBuildingOfTheSameShop() throws {

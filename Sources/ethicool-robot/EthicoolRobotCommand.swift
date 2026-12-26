@@ -72,7 +72,8 @@ struct EthicoolRobotCommand {
             let store = SnapshotStore(directory: data)
             let snapshots = try PlaceCategory.allCases.reduce(into: [:]) { $0[$1] = try store.load($1) }
             let catalog = try Catalog.load(from: config.appending(path: "catalog.json"))
-            let places = PlaceBuilder(catalog: catalog, brands: brands).places(from: snapshots)
+            let charities = try Charity.load(from: config.appending(path: "charities.json"))
+            let places = PlaceBuilder(catalog: catalog, brands: brands, charities: charities).places(from: snapshots)
             guard !places.isEmpty else {
                 print("Nothing to publish. The current version stays online.")
                 exit(1)

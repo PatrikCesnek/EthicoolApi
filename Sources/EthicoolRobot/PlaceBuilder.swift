@@ -26,10 +26,12 @@ public struct PlaceBuilder: Sendable {
 
     private let values: [String: Catalog.Value]
     private let brandSources: [String: URL]
+    private let charities: [Charity]
 
-    public init(catalog: Catalog, brands: [FastFashionBrand]) {
+    public init(catalog: Catalog, brands: [FastFashionBrand], charities: [Charity]) {
         values = Dictionary(uniqueKeysWithValues: catalog.values.map { ($0.id, $0) })
         brandSources = Dictionary(uniqueKeysWithValues: brands.map { ($0.wikidata, $0.source) })
+        self.charities = charities
     }
 
     public func places(from snapshots: [PlaceCategory: Snapshot]) -> [Place] {
@@ -49,6 +51,9 @@ public struct PlaceBuilder: Sendable {
             for row in snapshot.rows {
                 guard let source = source(of: row, in: category) else { continue }
                 drafts[row.id, default: Draft(row: row, evidence: [])].evidence.append((category, source, snapshot.date))
+                if category == .secondHand, let name = row.name, let charity = charities.first(where: { $0.runs(shopNamed: name) }) {
+                    drafts[row.id]?.evidence.append((.charity, charity.source, snapshot.date))
+                }
             }
         }
         return Array(drafts.values)
@@ -95,7 +100,9 @@ public struct PlaceBuilder: Sendable {
         var facts: [Fact] = []
         for item in evidence {
             for value in item.category.valueIDs where !facts.contains(where: { $0.value == value }) {
-                facts.append(Fact(value: value, source: item.source, date: item.date))
+                // A charity shop also sells second hand, but a direct source is better.
+                let best = evidence.first { $0.category.rawValue == value } ?? item
+                facts.append(Fact(value: value, source: best.source, date: best.date))
             }
         }
         return Place(
