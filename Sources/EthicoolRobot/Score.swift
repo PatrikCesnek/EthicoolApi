@@ -9,7 +9,7 @@ public enum Score {
     static let goodWithProblem = 3.0
 
     public static func stars(for values: [Catalog.Value]) -> Double {
-        let goodAreas = Set(values.filter { !$0.isProblem }.map(\.area))
+        let goodAreas = Set(values.filter { !$0.isProblem }.compactMap(\.area))
         let hasProblem = values.contains(where: \.isProblem)
         return switch (goodAreas.count, hasProblem) {
         case (0, false): notChecked
