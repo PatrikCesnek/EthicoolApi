@@ -10,5 +10,6 @@ enum Fixtures {
     static let brandsURL = config.appending(path: "fast-fashion.json")
 
     static func catalog() throws -> Catalog { try Catalog.load(from: catalogURL) }
+    static func charities() throws -> [Charity] { try Charity.load(from: config.appending(path: "charities.json")) }
     static func brands() throws -> [FastFashionBrand] { try FastFashionBrand.load(from: brandsURL) }
 }

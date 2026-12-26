@@ -49,6 +49,8 @@ A high score means that we know no problem. It does not prove that there is none
 
 The fast fashion note describes a business model, not a specific event. The brands and their sources are in `Config/fast-fashion.json`.
 
+Many charity shops are only marked as second hand on OpenStreetMap. Second hand shops with a name listed in `Config/charities.json` count as charity shops too.
+
 ## Something is wrong?
 
 - **A place is wrong or missing:** correct it on [OpenStreetMap](https://www.openstreetmap.org). It appears here within about a week.

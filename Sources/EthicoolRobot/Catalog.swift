@@ -30,6 +30,21 @@ public struct Catalog: Codable, Sendable {
     }
 }
 
+/// A charity whose shops are often tagged only as second hand on OpenStreetMap.
+public struct Charity: Codable, Sendable {
+    /// Words in a shop's name that identify the charity.
+    public let names: [String]
+    public let source: URL
+
+    public static func load(from url: URL) throws -> [Charity] {
+        try JSONDecoder().decode([Charity].self, from: Data(contentsOf: url))
+    }
+
+    func runs(shopNamed name: String) -> Bool {
+        names.contains { name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+    }
+}
+
 /// A clothing brand whose business model a public source describes as fast fashion.
 public struct FastFashionBrand: Codable, Sendable {
     public let wikidata: String
