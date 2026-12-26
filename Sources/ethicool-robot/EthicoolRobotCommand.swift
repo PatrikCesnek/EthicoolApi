@@ -53,9 +53,13 @@ struct EthicoolRobotCommand {
     private static func run(_ command: Command) async throws {
         let config = URL(filePath: "Config")
         let brands = try FastFashionBrand.load(from: config.appending(path: "fast-fashion.json"))
+        let catalog = try Catalog.load(from: config.appending(path: "catalog.json"))
+        let excludedCountries = catalog.values.reduce(into: [PlaceCategory: [String]]()) { countries, value in
+            if let category = PlaceCategory(rawValue: value.id) { countries[category] = value.unavailableIn }
+        }
         let today = Date.now.formatted(.iso8601.year().month().day())
         func refresh(_ data: URL) -> Refresh {
-            Refresh(downloader: .live, store: SnapshotStore(directory: data), brands: brands)
+            Refresh(downloader: .live, store: SnapshotStore(directory: data), brands: brands, excludedCountries: excludedCountries)
         }
 
         switch command {
@@ -71,7 +75,6 @@ struct EthicoolRobotCommand {
         case .publish(let data, let output):
             let store = SnapshotStore(directory: data)
             let snapshots = try PlaceCategory.allCases.reduce(into: [:]) { $0[$1] = try store.load($1) }
-            let catalog = try Catalog.load(from: config.appending(path: "catalog.json"))
             let charities = try Charity.load(from: config.appending(path: "charities.json"))
             let places = PlaceBuilder(catalog: catalog, brands: brands, charities: charities).places(from: snapshots)
             guard !places.isEmpty else {

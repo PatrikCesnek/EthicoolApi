@@ -10,6 +10,9 @@ struct ScoreTests {
         (["localFood", "organic"], 4),
         (["charity", "secondHand"], 4.5),
         (["vegan", "fairTrade", "organic"], 5),
+        (["charity", "lgbtqWelcoming"], 4.5),
+        // Practical, not a question of ethics.
+        (["localFood", "wheelchair"], 4),
         (["animalShelter", "vegan", "fairTrade", "charity", "organic"], 5),
         (["fastFashion"], 2)
     ] as [([String], Double)])

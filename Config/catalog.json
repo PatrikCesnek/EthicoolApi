@@ -120,6 +120,144 @@
       }
     },
     {
+      "id": "lgbtqWelcoming",
+      "area": "inclusion",
+      "isProblem": false,
+      "unavailableIn": [
+        "AE",
+        "AF",
+        "BD",
+        "BF",
+        "BI",
+        "BN",
+        "BY",
+        "CM",
+        "DZ",
+        "EG",
+        "ER",
+        "ET",
+        "GD",
+        "GH",
+        "GM",
+        "GN",
+        "GY",
+        "ID",
+        "IQ",
+        "IR",
+        "JM",
+        "KE",
+        "KG",
+        "KI",
+        "KM",
+        "KW",
+        "KZ",
+        "LB",
+        "LK",
+        "LR",
+        "LY",
+        "MA",
+        "ML",
+        "MM",
+        "MR",
+        "MV",
+        "MW",
+        "MY",
+        "NE",
+        "NG",
+        "OM",
+        "PG",
+        "PK",
+        "PS",
+        "QA",
+        "RU",
+        "SA",
+        "SB",
+        "SD",
+        "SL",
+        "SN",
+        "SO",
+        "SS",
+        "SY",
+        "SZ",
+        "TD",
+        "TG",
+        "TM",
+        "TN",
+        "TO",
+        "TV",
+        "TZ",
+        "UG",
+        "UZ",
+        "VC",
+        "WS",
+        "YE",
+        "ZM",
+        "ZW"
+      ],
+      "title": {
+        "en": "LGBTQ+ welcoming",
+        "de": "LGBTQ+ willkommen",
+        "cs": "Vstřícné k LGBTQ+",
+        "sk": "Ústretové k LGBTQ+"
+      },
+      "explanation": {
+        "en": "This place is listed as openly welcoming LGBTQ+ people.",
+        "de": "Dieser Ort ist als offen für LGBTQ+-Menschen eingetragen.",
+        "cs": "Toto místo je vedeno jako otevřeně vstřícné k LGBTQ+ lidem.",
+        "sk": "Toto miesto je vedené ako otvorene ústretové k LGBTQ+ ľuďom."
+      }
+    },
+    {
+      "id": "handmade",
+      "area": "community",
+      "isProblem": false,
+      "title": {
+        "en": "Handmade",
+        "de": "Handgemacht",
+        "cs": "Ruční výroba",
+        "sk": "Ručná výroba"
+      },
+      "explanation": {
+        "en": "A workshop or pottery where things are made by hand.",
+        "de": "Eine Werkstatt oder Töpferei, in der von Hand gearbeitet wird.",
+        "cs": "Dílna nebo keramika, kde se vyrábí ručně.",
+        "sk": "Dielňa alebo keramika, kde sa vyrába ručne."
+      }
+    },
+    {
+      "id": "communityOwned",
+      "area": "community",
+      "isProblem": false,
+      "title": {
+        "en": "Community owned",
+        "de": "In Gemeinschaftsbesitz",
+        "cs": "Vlastní ho komunita",
+        "sk": "Vlastní ho komunita"
+      },
+      "explanation": {
+        "en": "Listed as run by a cooperative or a local community.",
+        "de": "Als von einer Genossenschaft oder Gemeinschaft betrieben eingetragen.",
+        "cs": "Vedeno jako provozované družstvem nebo komunitou.",
+        "sk": "Vedené ako prevádzkované družstvom alebo komunitou."
+      }
+    },
+    {
+      "id": "wheelchair",
+      "isProblem": false,
+      "title": {
+        "en": "Wheelchair accessible",
+        "de": "Rollstuhlgerecht",
+        "cs": "Bezbariérový přístup",
+        "sk": "Bezbariérový prístup"
+      },
+      "explanation": {
+        "en": "Listed as accessible for wheelchairs. This helps you find a place and does not change the stars.",
+        "de": "Als rollstuhlgerecht eingetragen. Das hilft dir bei der Suche und ändert die Sterne nicht.",
+        "cs": "Vedeno jako přístupné pro vozíčkáře. Pomáhá vám to při hledání a nemění to hvězdičky.",
+        "sk": "Vedené ako prístupné pre vozičkárov. Pomáha vám to pri hľadaní a nemení to hviezdičky."
+      }
+    },
+    {
       "id": "fastFashion",
       "area": "environment",
       "isProblem": true,

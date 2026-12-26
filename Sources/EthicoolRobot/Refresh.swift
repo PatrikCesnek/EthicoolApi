@@ -16,16 +16,26 @@ public struct Refresh: Sendable {
     private let downloader: Downloader
     private let store: SnapshotStore
     private let brands: [FastFashionBrand]
+    private let excludedCountries: [PlaceCategory: [String]]
 
-    public init(downloader: Downloader, store: SnapshotStore, brands: [FastFashionBrand]) {
+    public init(
+        downloader: Downloader, store: SnapshotStore, brands: [FastFashionBrand],
+        excludedCountries: [PlaceCategory: [String]] = [:]
+    ) {
         self.downloader = downloader
         self.store = store
         self.brands = brands
+        self.excludedCountries = excludedCountries
     }
 
     public func refresh(_ category: PlaceCategory, today: String) async throws {
-        let query = OverpassTable.query(filters: category.filters(brands: brands))
-        let rows = try OverpassTable.rows(from: await downloader.table(query: query))
+        let filters = category.filters(brands: brands)
+        var rows = try OverpassTable.rows(from: await downloader.table(query: OverpassTable.query(filters: filters)))
+        if let countries = excludedCountries[category] {
+            let answer = try await downloader.table(query: OverpassTable.query(filters: filters, in: countries))
+            let excluded = try OverpassTable.excludedIDs(from: answer, countries: countries)
+            rows.removeAll { excluded.contains($0.id) }
+        }
         guard !rows.isEmpty else { throw RefreshError.empty }
         if let saved = try store.load(category)?.rows.count, Double(rows.count) < Double(saved) * Self.minimumShare {
             throw RefreshError.shrank(from: saved, to: rows.count)
@@ -36,8 +46,8 @@ public struct Refresh: Sendable {
     /// Refreshes the category with the oldest data. If the two oldest fail, it tries one of the others,
     /// a different one each day, so broken categories cannot hold back the rest.
     public func refreshOldest(today: String) async throws -> PlaceCategory {
-        let byAge = try categoriesByAge()
-        for category in byAge.prefix(Self.oldestAttempts) {
+        let oldest = try categoriesByAge().prefix(Self.oldestAttempts)
+        for category in oldest {
             do {
                 try await refresh(category, today: today)
                 return category
@@ -45,7 +55,8 @@ public struct Refresh: Sendable {
                 print("\(category.rawValue) failed: \(error)")
             }
         }
-        let others = Array(byAge.dropFirst(Self.oldestAttempts))
+        // A fixed order, so every category gets its turn.
+        let others = PlaceCategory.allCases.filter { !oldest.contains($0) }
         let dayNumber = Int(try Self.day(today).timeIntervalSince1970 / Self.secondsPerDay)
         let category = others[dayNumber % others.count]
         try await refresh(category, today: today)
