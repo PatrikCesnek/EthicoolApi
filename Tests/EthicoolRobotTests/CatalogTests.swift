@@ -26,8 +26,15 @@ struct CatalogTests {
         let restricted = try Fixtures.catalog().values.filter { $0.unavailableIn != nil }
 
         #expect(restricted.map(\.id) == ["lgbtqWelcoming"])
-        #expect(restricted[0].unavailableIn?.count == 69)
+        #expect(restricted[0].unavailableIn?.count == RestrictedCountries.all.count)
         #expect(known.isSuperset(of: restricted[0].unavailableIn ?? []))
+    }
+
+    @Test(arguments: RestrictedCountries.all)
+    func lgbtqPlacesAreNotAvailable(country: String) throws {
+        let value = try #require(try Fixtures.catalog().values.first { $0.id == "lgbtqWelcoming" })
+
+        #expect(value.unavailableIn?.contains(country) == true)
     }
 
     @Test func everyCharityHasNamesAndASecureSource() throws {

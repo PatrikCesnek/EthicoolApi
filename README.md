@@ -47,7 +47,7 @@ The stars say whether we know something good or a problem. They do not count how
 
 A high score means that we know no problem. It does not prove that there is none.
 
-Some values list countries in `unavailableIn`, because the value is against the law there or showing it could put people in danger. No such places are published in those countries. When the map server does not recognise one of them, the whole download is refused.
+Some values list countries in `unavailableIn`, because the value is against the law there or showing it could put people in danger. No such places are published in those countries. When in doubt a country is on the list: people there can tell us that it is safe, but a mistake could get someone arrested. The list combines [76 Crimes](https://76crimes.com/76-countries-where-homosexuality-is-illegal/) and Our World in Data ([acts](https://ourworldindata.org/grapher/same-sex-sexual-acts-legal), [information](https://ourworldindata.org/grapher/public-morality-laws-on-non-traditional-sexual-relations)), checked in December 2026. Check it at least once a year. When the map server does not recognise one of them, the whole download is refused.
 
 The fast fashion note describes a business model, not a specific event. The brands and their sources are in `Config/fast-fashion.json`.
 
