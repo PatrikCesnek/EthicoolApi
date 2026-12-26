@@ -2601,6 +2601,7 @@ node	14506544472	53.0247666	26.3406536
 node	14508832328	50.5688853	15.9387579		Útulek pro opuštěné a zatoulané psy	
 node	14518064853	52.0832096	13.1636498		Tierheim Luckenwalde	
 node	14519648780	53.6963604	23.8029987			
+node	14522295651	45.7605382	-108.4965837		Help For Homeless Pets	
 way	22776414	48.0277578	16.7860469		Tierheim	
 way	24265890	4.6353503	-74.0857042		Unidad de Apoyo y Rescate a Animales Salvages (504)	
 way	24750975	51.4962345	-0.3782914		RSPCA Cattery Southall	
@@ -8563,4 +8564,4 @@ relation	21813084	41.1970806	1.5918636		Colònia Felina
 relation	21910107	51.666632	-4.1236499		Bird Hospital	
 relation	21918443	3.5823254	102.1727047		Pusat Konservasi Harimau Malaya	
 relation	22181679	44.4607215	12.221371			
-count	0			8564		
+count	0			8565		
