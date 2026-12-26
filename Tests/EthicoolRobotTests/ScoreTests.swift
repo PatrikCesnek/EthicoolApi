@@ -4,29 +4,27 @@ import Testing
 struct ScoreTests {
     @Test(arguments: [
         ([], 2.5),
-        (["secondHand"], 3.5),
+        (["localFood"], 4),
+        (["vegan"], 4),
+        // Two good things in the same area count once.
+        (["localFood", "organic"], 4),
         (["charity", "secondHand"], 4.5),
-        (["localFood", "organic"], 4.0),
-        (["animalShelter"], 4.0),
-        (["fastFashion"], 2.0),
-        // The environment area is capped at 1.5.
-        (["secondHand", "organic", "localFood"], 4.0),
-        (["animalShelter", "vegan", "fairTrade", "charity", "organic"], 5.0)
+        (["vegan", "fairTrade", "organic"], 5),
+        (["animalShelter", "vegan", "fairTrade", "charity", "organic"], 5),
+        (["fastFashion"], 2)
     ] as [([String], Double)])
     func stars(ids: [String], expected: Double) throws {
-        let values = try Fixtures.catalog().values.filter { ids.contains($0.id) }
-
-        #expect(values.count == ids.count)
-        #expect(Score.stars(for: values) == expected)
+        #expect(Score.stars(for: try values(ids)) == expected)
     }
 
-    @Test func neverDropsBelowZero() {
-        let areas: [Area] = [.workers, .animals, .environment, .charity]
-        let values = areas.map {
-            Catalog.Value(id: $0.rawValue, area: $0, points: -5, title: [:], explanation: [:])
-        }
+    @Test(arguments: [["secondHand"], ["vegan"], ["vegan", "fairTrade", "charity", "organic"]])
+    func goodThingsNeverOutweighAKnownProblem(good: [String]) throws {
+        #expect(Score.stars(for: try values(good + ["fastFashion"])) == 3)
+    }
 
-        #expect(Score.stars(for: values) == 0)
-        #expect(Score.stars(for: [values[0]]) == 1)
+    private func values(_ ids: [String]) throws -> [Catalog.Value] {
+        let values = try Fixtures.catalog().values.filter { ids.contains($0.id) }
+        try #require(values.count == ids.count)
+        return values
     }
 }

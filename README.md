@@ -8,7 +8,7 @@ A robot on GitHub collects good places from [OpenStreetMap](https://www.openstre
 
 | File | Content |
 |---|---|
-| `v1/catalog.json` | Values, points, wording and tips in English, German, Czech and Slovak |
+| `v1/catalog.json` | Values, wording and tips in English, German, Czech and Slovak |
 | `v1/places/<lat>_<lon>.json` | Places in one square of 1 x 1 degree, named after its south-west corner |
 
 A missing square means there are no known places. Example, `v1/places/52_4.json`:
@@ -34,7 +34,18 @@ A missing square means there are no known places. Example, `v1/places/52_4.json`
 
 ## Stars
 
-Every place starts at 2.5. Each fact adds or removes the points listed in `Config/catalog.json`. One area (workers, animals, environment, charity) can add or remove at most 1.5. The result stays between 0 and 5.
+The stars say whether we know something good or a problem. They do not count how many facts we happen to have. There are four areas: workers, animals, environment and charity.
+
+| What we know | Stars |
+|---|---|
+| Nothing | 2.5, shown as "not checked yet" |
+| Something good in one area, no known problem | 4 |
+| Good in two areas | 4.5 |
+| Good in three or more areas | 5 |
+| Good things and a known problem | 3 |
+| Only a known problem | 2 |
+
+A high score means that we know no problem. It does not prove that there is none.
 
 The fast fashion note describes a business model, not a specific event. The brands and their sources are in `Config/fast-fashion.json`.
 
