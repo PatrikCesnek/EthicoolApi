@@ -135,6 +135,24 @@ struct RefreshTests {
         }
     }
 
+    @Test(arguments: RestrictedCountries.all)
+    func oneMissingCountryIsEnoughToRefuseTheDownload(country: String) async throws {
+        try await withTemporaryDirectory { directory in
+            let store = SnapshotStore(directory: directory)
+            let others = RestrictedCountries.all.filter { $0 != country }
+            let server = FakeServer { body in
+                body.contains("area[") ? (Self.excluded(others), 200) : (OverpassTable.text(from: makeRows(3)), 200)
+            }
+
+            await #expect(throws: OverpassError.unknownCountries([country])) {
+                try await excluding(RestrictedCountries.all, server, store).refresh(.lgbtqWelcoming, today: today)
+            }
+            #expect(server.bodies.last?.contains(country) == true)
+            let saved = try store.load(.lgbtqWelcoming)
+            #expect(saved == nil)
+        }
+    }
+
     /// The server's answer when `node/1` lies in one of the countries.
     private static func excluded(_ countries: [String]) -> String {
         (["@type\t@id\t@count\tISO3166-1"] + countries.map { "area\t36\t\t\($0)" } + ["node\t1\t\t", "count\t0\t1\t"])
