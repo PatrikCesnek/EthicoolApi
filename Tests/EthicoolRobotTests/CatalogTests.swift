@@ -21,6 +21,14 @@ struct CatalogTests {
         #expect(Set(catalog.tips.map(\.id)).count == catalog.tips.count)
     }
 
+    @Test func everyCharityHasNamesAndASecureSource() throws {
+        for charity in try Fixtures.charities() {
+            #expect(charity.source.scheme == "https")
+            // Short names would match unrelated shops.
+            #expect(!charity.names.isEmpty && charity.names.allSatisfy { $0.count >= 5 })
+        }
+    }
+
     @Test func everyFastFashionBrandHasASecureSource() throws {
         let brands = try Fixtures.brands()
 

@@ -1,19 +1,23 @@
-/// Turns values into 0 to 5 stars. A place with no values gets the neutral score.
+/// Turns values into 0 to 5 stars.
+///
+/// The stars say whether we know something good or a problem, not how many facts we happen to have.
+/// A farmer with one good fact is not worse than a shop with three in the same area.
 public enum Score {
-    static let neutral = 2.5
-    static let range = 0.0...5.0
-    /// The most one area can add or remove, so no single topic decides the whole score.
-    static let areaRange = -1.5...1.5
+    static let notChecked = 2.5
+    static let onlyProblems = 2.0
+    /// Good things never outweigh a known problem.
+    static let goodWithProblem = 3.0
 
     public static func stars(for values: [Catalog.Value]) -> Double {
-        let pointsByArea = Dictionary(grouping: values, by: \.area)
-            .mapValues { $0.reduce(0) { $0 + $1.points }.clamped(to: areaRange) }
-        return (neutral + pointsByArea.values.reduce(0, +)).clamped(to: range)
-    }
-}
-
-private extension Double {
-    func clamped(to range: ClosedRange<Double>) -> Double {
-        min(max(self, range.lowerBound), range.upperBound)
+        let goodAreas = Set(values.filter { !$0.isProblem }.map(\.area))
+        let hasProblem = values.contains(where: \.isProblem)
+        return switch (goodAreas.count, hasProblem) {
+        case (0, false): notChecked
+        case (0, true): onlyProblems
+        case (_, true): goodWithProblem
+        case (1, false): 4
+        case (2, false): 4.5
+        default: 5
+        }
     }
 }

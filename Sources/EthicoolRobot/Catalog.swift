@@ -5,12 +5,13 @@ public enum Area: String, Codable, Sendable {
     case workers, animals, environment, charity
 }
 
-/// Every value and tip the app can show. `Config/catalog.json` is the only place where points and wording live.
+/// Every value and tip the app can show. `Config/catalog.json` is the only place where values and wording live.
 public struct Catalog: Codable, Sendable {
     public struct Value: Codable, Sendable {
         public let id: String
         public let area: Area
-        public let points: Double
+        /// True for something people may want to avoid, such as fast fashion.
+        public let isProblem: Bool
         /// Texts by language code: en, de, cs, sk.
         public let title: [String: String]
         public let explanation: [String: String]
@@ -26,6 +27,21 @@ public struct Catalog: Codable, Sendable {
 
     public static func load(from url: URL) throws -> Catalog {
         try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: url))
+    }
+}
+
+/// A charity whose shops are often tagged only as second hand on OpenStreetMap.
+public struct Charity: Codable, Sendable {
+    /// Words in a shop's name that identify the charity.
+    public let names: [String]
+    public let source: URL
+
+    public static func load(from url: URL) throws -> [Charity] {
+        try JSONDecoder().decode([Charity].self, from: Data(contentsOf: url))
+    }
+
+    func runs(shopNamed name: String) -> Bool {
+        names.contains { name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
     }
 }
 

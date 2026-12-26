@@ -3,7 +3,7 @@
     {
       "id": "secondHand",
       "area": "environment",
-      "points": 1,
+      "isProblem": false,
       "title": {
         "en": "Second hand and reuse",
         "de": "Secondhand und Wiederverwendung",
@@ -20,7 +20,7 @@
     {
       "id": "charity",
       "area": "charity",
-      "points": 1,
+      "isProblem": false,
       "title": {
         "en": "Supports a charity",
         "de": "Unterstützt einen guten Zweck",
@@ -37,7 +37,7 @@
     {
       "id": "localFood",
       "area": "environment",
-      "points": 0.5,
+      "isProblem": false,
       "title": {
         "en": "Local food",
         "de": "Regionale Lebensmittel",
@@ -54,7 +54,7 @@
     {
       "id": "organic",
       "area": "environment",
-      "points": 1,
+      "isProblem": false,
       "title": {
         "en": "Organic only",
         "de": "Nur Bio",
@@ -71,7 +71,7 @@
     {
       "id": "fairTrade",
       "area": "workers",
-      "points": 1,
+      "isProblem": false,
       "title": {
         "en": "Fair trade only",
         "de": "Nur fairer Handel",
@@ -88,7 +88,7 @@
     {
       "id": "vegan",
       "area": "animals",
-      "points": 1,
+      "isProblem": false,
       "title": {
         "en": "Fully vegan",
         "de": "Rein vegan",
@@ -96,16 +96,16 @@
         "sk": "Plne vegánske"
       },
       "explanation": {
-        "en": "This place is listed as serving or selling only vegan food.",
-        "de": "Dieser Ort ist als rein vegan eingetragen.",
-        "cs": "Toto místo je vedeno jako čistě veganské.",
-        "sk": "Toto miesto je vedené ako čisto vegánske."
+        "en": "This place is listed as serving or selling only vegan food. We do not know whether its products are tested on animals.",
+        "de": "Dieser Ort ist als rein vegan eingetragen. Ob Produkte an Tieren getestet werden, wissen wir nicht.",
+        "cs": "Toto místo je vedeno jako čistě veganské. Zda se výrobky testují na zvířatech, nevíme.",
+        "sk": "Toto miesto je vedené ako čisto vegánske. Či sa výrobky testujú na zvieratách, nevieme."
       }
     },
     {
       "id": "animalShelter",
       "area": "animals",
-      "points": 1.5,
+      "isProblem": false,
       "title": {
         "en": "Helps animals",
         "de": "Hilft Tieren",
@@ -122,7 +122,7 @@
     {
       "id": "fastFashion",
       "area": "environment",
-      "points": -0.5,
+      "isProblem": true,
       "title": {
         "en": "Fast fashion",
         "de": "Fast Fashion",
