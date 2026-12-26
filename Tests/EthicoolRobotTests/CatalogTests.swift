@@ -7,7 +7,7 @@ struct CatalogTests {
         let catalog = try Fixtures.catalog()
         let texts = catalog.values.flatMap { [$0.title, $0.explanation] } + catalog.tips.map(\.text)
 
-        #expect(texts.count == 28)
+        #expect(texts.count == 36)
         for text in texts {
             #expect(Set(text.keys) == ["en", "de", "cs", "sk"])
             #expect(text.values.allSatisfy { !$0.isEmpty })
@@ -19,6 +19,22 @@ struct CatalogTests {
 
         #expect(Set(catalog.values.map(\.id)).count == catalog.values.count)
         #expect(Set(catalog.tips.map(\.id)).count == catalog.tips.count)
+    }
+
+    @Test func onlyRealCountryCodesAreListed() throws {
+        let known = Set(Locale.Region.isoRegions.map(\.identifier))
+        let restricted = try Fixtures.catalog().values.filter { $0.unavailableIn != nil }
+
+        #expect(restricted.map(\.id) == ["lgbtqWelcoming"])
+        #expect(restricted[0].unavailableIn?.count == RestrictedCountries.all.count)
+        #expect(known.isSuperset(of: restricted[0].unavailableIn ?? []))
+    }
+
+    @Test(arguments: RestrictedCountries.all)
+    func lgbtqPlacesAreNotAvailable(country: String) throws {
+        let value = try #require(try Fixtures.catalog().values.first { $0.id == "lgbtqWelcoming" })
+
+        #expect(value.unavailableIn?.contains(country) == true)
     }
 
     @Test func everyCharityHasNamesAndASecureSource() throws {

@@ -10,6 +10,22 @@ struct PlaceCategoryTests {
         #expect(known.isSuperset(of: category.valueIDs))
     }
 
+    @Test(arguments: PlaceCategory.allCases)
+    func filtersAreFinishedText(category: PlaceCategory) throws {
+        for filter in category.filters(brands: try Fixtures.brands()) {
+            #expect(!filter.contains("\\"))
+            #expect(filter.hasPrefix("[") && filter.hasSuffix("]"))
+        }
+    }
+
+    @Test func lgbtqPlacesAreSuitableForEveryone() {
+        let filters = PlaceCategory.lgbtqWelcoming.filters(brands: []).joined()
+
+        #expect(filters.contains("|cafe|"))
+        #expect(filters.contains("[shop!=erotic]"))
+        #expect(!filters.contains("sauna"))
+    }
+
     @Test func charityShopsAlsoSellSecondHand() {
         #expect(PlaceCategory.charity.valueIDs == ["charity", "secondHand"])
     }

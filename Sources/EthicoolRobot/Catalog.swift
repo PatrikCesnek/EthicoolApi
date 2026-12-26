@@ -2,16 +2,19 @@ import Foundation
 
 /// The part of the world a value is about. Political facts have no area because they never change the stars.
 public enum Area: String, Codable, Sendable {
-    case workers, animals, environment, charity
+    case workers, animals, environment, charity, inclusion, community
 }
 
 /// Every value and tip the app can show. `Config/catalog.json` is the only place where values and wording live.
 public struct Catalog: Codable, Sendable {
     public struct Value: Codable, Sendable {
         public let id: String
-        public let area: Area
+        /// Nil for practical facts, which help to find a place but never change the stars.
+        public let area: Area?
         /// True for something people may want to avoid, such as fast fashion.
         public let isProblem: Bool
+        /// Country codes where this value is against the law or showing it could put people in danger.
+        public let unavailableIn: [String]?
         /// Texts by language code: en, de, cs, sk.
         public let title: [String: String]
         public let explanation: [String: String]

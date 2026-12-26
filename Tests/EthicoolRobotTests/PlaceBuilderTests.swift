@@ -49,6 +49,15 @@ struct PlaceBuilderTests {
         #expect(place.facts.map { $0.source.host() } == ["en.wikipedia.org", "www.openstreetmap.org"])
     }
 
+    @Test func wheelchairAccessIsAFactButNeverChangesTheStars() throws {
+        let shop = OSMRow(id: "node/1", latitude: 1, longitude: 2, name: "Retro", brand: nil, isWheelchairAccessible: true)
+        let place = try #require(try places([.secondHand: [shop]]).first)
+
+        #expect(place.facts.map(\.value) == ["secondHand", "wheelchair"])
+        #expect(place.score == 4)
+        #expect(place.category == .secondHand)
+    }
+
     @Test func charityNamesCountOnlyForSecondHandShops() throws {
         let places = try places([
             .secondHand: [row("node/1", "Book Off"), row("node/2", nil)],

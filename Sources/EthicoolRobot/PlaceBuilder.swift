@@ -42,6 +42,7 @@ public struct PlaceBuilder: Sendable {
         var row: OSMRow
         /// In category order, so the first one decides the icon.
         var evidence: [(category: PlaceCategory, source: URL, date: String)]
+        var wheelchairFact: Fact?
     }
 
     private func drafts(from snapshots: [PlaceCategory: Snapshot]) -> [Draft] {
@@ -51,6 +52,9 @@ public struct PlaceBuilder: Sendable {
             for row in snapshot.rows {
                 guard let source = source(of: row, in: category) else { continue }
                 drafts[row.id, default: Draft(row: row, evidence: [])].evidence.append((category, source, snapshot.date))
+                if row.isWheelchairAccessible, let page = Self.page(of: row) {
+                    drafts[row.id]?.wheelchairFact = Fact(value: "wheelchair", source: page, date: snapshot.date)
+                }
                 if category == .secondHand, let name = row.name, let charity = charities.first(where: { $0.runs(shopNamed: name) }) {
                     drafts[row.id]?.evidence.append((.charity, charity.source, snapshot.date))
                 }
@@ -62,7 +66,11 @@ public struct PlaceBuilder: Sendable {
     private func source(of row: OSMRow, in category: PlaceCategory) -> URL? {
         category == .fastFashion
             ? row.brand.flatMap { brandSources[$0] }
-            : URL(string: "https://www.openstreetmap.org/\(row.id)")
+            : Self.page(of: row)
+    }
+
+    private static func page(of row: OSMRow) -> URL? {
+        URL(string: "https://www.openstreetmap.org/\(row.id)")
     }
 
     private func mergeNeighbours(_ drafts: [Draft]) -> [Draft] {
@@ -78,6 +86,7 @@ public struct PlaceBuilder: Sendable {
             let nearby = merged.indices.reversed().prefix { merged[$0].row.latitude >= lowest }
             if let match = nearby.first(where: { distance(merged[$0].row, draft.row) <= Self.mergeDistance }) {
                 merged[match].evidence += draft.evidence
+                merged[match].wheelchairFact = merged[match].wheelchairFact ?? draft.wheelchairFact
                 if draft.row.id < merged[match].row.id { merged[match].row = draft.row }
             } else {
                 merged.append(draft)
@@ -105,6 +114,7 @@ public struct PlaceBuilder: Sendable {
                 facts.append(Fact(value: value, source: best.source, date: best.date))
             }
         }
+        if let wheelchairFact = draft.wheelchairFact { facts.append(wheelchairFact) }
         return Place(
             id: draft.row.id,
             name: draft.row.name,

@@ -6,20 +6,23 @@ public struct OSMRow: Equatable, Sendable {
     public let longitude: Double
     public let name: String?
     public let brand: String?
+    public var isWheelchairAccessible = false
 }
 
 public enum OverpassError: Error, Equatable {
     case unreadable
     case incomplete(expected: Int, received: Int)
+    case unknownCountries([String])
 }
 
 /// The compact table format of the Overpass API, OpenStreetMap's search server.
 public enum OverpassTable {
-    private static let columnCount = 7
+    /// Files saved before wheelchair access was added have one column less.
+    private static let columnCounts = 7...8
 
     public static func query(filters: [String]) -> String {
         let searches = filters.map { "nwr\($0);" }.joined()
-        return #"[out:csv(::type,::id,::lat,::lon,::count,name,"brand:wikidata";true;"\t")][timeout:180];"#
+        return #"[out:csv(::type,::id,::lat,::lon,::count,name,"brand:wikidata",wheelchair;true;"\t")][timeout:180];"#
             + "(\(searches))->.a;.a out center;.a out count;"
     }
 
@@ -34,17 +37,40 @@ public enum OverpassTable {
         guard places.count >= total else {
             throw .incomplete(expected: total, received: places.count)
         }
-        return places.compactMap(row)
+        let columnCount = columns(of: lines[0]).count
+        return places.compactMap { row(from: $0, columnCount: columnCount) }
+    }
+
+    /// Asks which of the places lie in the given countries. The countries come back too, see `excludedIDs`.
+    public static func query(filters: [String], in countries: [String]) -> String {
+        let searches = filters.map { "nwr\($0);" }.joined()
+        return #"[out:csv(::type,::id,::count,"ISO3166-1";true;"\t")][timeout:180];"#
+            + #"area["ISO3166-1"~"^(\#(countries.joined(separator: "|")))$"]->.c;.c out;"#
+            + "(\(searches))->.p;nwr.p(area.c)->.a;.a out ids;.a out count;"
+    }
+
+    /// The places in the countries. Fails when the server did not find every country,
+    /// because places there would otherwise be published by mistake.
+    public static func excludedIDs(from text: String, countries: [String]) throws(OverpassError) -> Set<String> {
+        let lines = text.split(separator: "\n").map { columns(of: $0) }
+        guard let last = lines.last, last.count == 4, last[0] == "count", let total = Int(last[2]) else { throw .unreadable }
+        let found = lines.filter { $0[0] == "area" && $0.count == 4 }.map { String($0[3]) }
+        let unknown = Set(countries).subtracting(found).sorted()
+        guard unknown.isEmpty else { throw .unknownCountries(unknown) }
+        let places = lines.filter { ["node", "way", "relation"].contains($0[0]) && $0.count >= 2 }
+        guard places.count >= total else { throw .incomplete(expected: total, received: places.count) }
+        return Set(places.map { "\($0[0])/\($0[1])" })
     }
 
     /// Writes places in the server's own format, so saved files pass the same checks as downloads.
     public static func text(from rows: [OSMRow]) -> String {
-        let header = "@type\t@id\t@lat\t@lon\t@count\tname\tbrand:wikidata"
+        let header = "@type\t@id\t@lat\t@lon\t@count\tname\tbrand:wikidata\twheelchair"
         let places = rows.map { row in
             let id = row.id.replacing("/", with: "\t")
-            return "\(id)\t\(row.latitude)\t\(row.longitude)\t\t\(row.name ?? "")\t\(row.brand ?? "")"
+            let wheelchair = row.isWheelchairAccessible ? "yes" : ""
+            return "\(id)\t\(row.latitude)\t\(row.longitude)\t\t\(row.name ?? "")\t\(row.brand ?? "")\t\(wheelchair)"
         }
-        return ([header] + places + ["count\t0\t\t\t\(rows.count)\t\t"]).joined(separator: "\n") + "\n"
+        return ([header] + places + ["count\t0\t\t\t\(rows.count)\t\t\t"]).joined(separator: "\n") + "\n"
     }
 
     private static func columns(of line: Substring) -> [Substring] {
@@ -53,11 +79,11 @@ public enum OverpassTable {
 
     private static func total(in line: Substring) -> Int? {
         let columns = columns(of: line)
-        guard columns.count == columnCount, columns[0] == "count" else { return nil }
+        guard columnCounts.contains(columns.count), columns[0] == "count" else { return nil }
         return Int(columns[4])
     }
 
-    private static func row(from line: Substring) -> OSMRow? {
+    private static func row(from line: Substring, columnCount: Int) -> OSMRow? {
         let columns = columns(of: line)
         guard columns.count == columnCount,
               let latitude = Double(columns[2]), (-90...90).contains(latitude),
@@ -68,7 +94,8 @@ public enum OverpassTable {
             latitude: latitude,
             longitude: longitude,
             name: columns[5].isEmpty ? nil : String(columns[5]),
-            brand: columns[6].isEmpty ? nil : String(columns[6])
+            brand: columns[6].isEmpty ? nil : String(columns[6]),
+            isWheelchairAccessible: columns.count > 7 && ["yes", "designated"].contains(columns[7])
         )
     }
 }

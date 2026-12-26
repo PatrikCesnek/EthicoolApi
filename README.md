@@ -34,7 +34,7 @@ A missing square means there are no known places. Example, `v1/places/52_4.json`
 
 ## Stars
 
-The stars say whether we know something good or a problem. They do not count how many facts we happen to have. There are four areas: workers, animals, environment and charity.
+The stars say whether we know something good or a problem. They do not count how many facts we happen to have. There are six areas: workers, animals, environment, charity, inclusion and community. Wheelchair access is a practical fact and never changes the stars.
 
 | What we know | Stars |
 |---|---|
@@ -46,6 +46,8 @@ The stars say whether we know something good or a problem. They do not count how
 | Only a known problem | 2 |
 
 A high score means that we know no problem. It does not prove that there is none.
+
+Some values list countries in `unavailableIn`, because the value is against the law there or showing it could put people in danger. No such places are published in those countries. When in doubt a country is on the list: people there can tell us that it is safe, but a mistake could get someone arrested. The list combines [76 Crimes](https://76crimes.com/76-countries-where-homosexuality-is-illegal/) and Our World in Data ([acts](https://ourworldindata.org/grapher/same-sex-sexual-acts-legal), [information](https://ourworldindata.org/grapher/public-morality-laws-on-non-traditional-sexual-relations)), checked in December 2026. Check it at least once a year. When the map server does not recognise one of them, the whole download is refused.
 
 The fast fashion note describes a business model, not a specific event. The brands and their sources are in `Config/fast-fashion.json`.
 
