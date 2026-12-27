@@ -1,0 +1,15 @@
+name = "ethicool-suggestions"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Never add a payment method or the paid plan to this account. At a limit the free plan
+# answers with errors until the next day, and nothing can be charged.
+
+[vars]
+APP_ID = "68223M5AWX.com.patrikCesnek.Ethicool"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ethicool-suggestions"
+# Set when the database is created, see README.
+database_id = "00000000-0000-0000-0000-000000000000"
