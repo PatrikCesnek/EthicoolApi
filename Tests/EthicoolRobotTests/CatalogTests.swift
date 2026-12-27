@@ -33,16 +33,19 @@ struct CatalogTests {
         let known = Set(Locale.Region.isoRegions.map(\.identifier))
         let restricted = try Fixtures.catalog().values.filter { $0.unavailableIn != nil }
 
-        #expect(restricted.map(\.id) == ["lgbtqWelcoming"])
-        #expect(restricted[0].unavailableIn?.count == RestrictedCountries.all.count)
-        #expect(known.isSuperset(of: restricted[0].unavailableIn ?? []))
+        // Also discrimination: a group for LGBTQ+ people could be added under that name.
+        #expect(restricted.map(\.id) == ["lgbtqWelcoming", "againstDiscrimination"])
+        for value in restricted {
+            #expect(value.unavailableIn?.count == RestrictedCountries.all.count)
+            #expect(known.isSuperset(of: value.unavailableIn ?? []))
+        }
     }
 
     @Test(arguments: RestrictedCountries.all)
-    func lgbtqPlacesAreNotAvailable(country: String) throws {
-        let value = try #require(try Fixtures.catalog().values.first { $0.id == "lgbtqWelcoming" })
-
-        #expect(value.unavailableIn?.contains(country) == true)
+    func sensitiveValuesAreNotAvailable(country: String) throws {
+        for value in try Fixtures.catalog().values where value.needsApproval == true {
+            #expect(value.unavailableIn?.contains(country) == true, "\(value.id)")
+        }
     }
 
     @Test func everyCharityHasNamesAndASecureSource() throws {

@@ -14,7 +14,7 @@ export function elements(data: Uint8Array<ArrayBuffer>): Element[] {
     const tag = at(data, position)
     let start = position + 2
     let length = at(data, position + 1)
-    if (length > 0x82) throw new Error("Unsupported length")
+    if (length === 0x80 || length > 0x82) throw new Error("Unsupported length")
     if (length >= 0x81) {
       const size = length - 0x80
       length = 0
@@ -22,7 +22,7 @@ export function elements(data: Uint8Array<ArrayBuffer>): Element[] {
       start += size
     }
     const end = start + length
-    if (length === 0x80 || end > data.length) throw new Error("Broken length")
+    if (end > data.length) throw new Error("Broken length")
     result.push({ tag, content: data.slice(start, end), whole: data.slice(position, end) })
     position = end
   }

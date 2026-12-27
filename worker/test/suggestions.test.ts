@@ -79,8 +79,11 @@ test("wheelchair access needs no link", async () => {
 const restricted = catalog.values.find(({ id }) => id === "lgbtqWelcoming")?.unavailableIn ?? []
 test("knows all restricted countries", () => assert.equal(restricted.length, 81))
 for (const country of [...restricted, undefined, "T1", "XX"]) {
-  test(`refuses LGBTQ+ suggestions sent from ${country}`, () =>
-    refuses(403, { ...shop, values: ["lgbtqWelcoming"] }, { ...phone("a"), country }))
+  test(`refuses sensitive suggestions sent from ${country}`, async () => {
+    for (const value of ["lgbtqWelcoming", "againstDiscrimination"]) {
+      await refuses(403, { ...shop, values: [value] }, { ...phone("a"), country })
+    }
+  })
 }
 
 test("accepts LGBTQ+ suggestions elsewhere, but only for places on OpenStreetMap", async () => {

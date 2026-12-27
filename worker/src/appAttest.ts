@@ -52,6 +52,8 @@ export async function verifyAttestation(input: Attestation, rootKey = appleRootK
     const publicKey = leaf.publicKey
     const keyId = required(fromBase64(input.keyId))
     require(isSame(await sha256(publicKey), keyId), "key")
+    // Base64 allows several spellings of the same bytes. Each would count as another phone.
+    require(input.keyId === toBase64(keyId), "key")
     require(isSame(authData.slice(0, 32), await sha256(bytes(input.appId))), "app")
     require(counter(authData) === 0, "counter")
     require(isSame(authData.slice(37, 53), productionEnvironment), "environment")

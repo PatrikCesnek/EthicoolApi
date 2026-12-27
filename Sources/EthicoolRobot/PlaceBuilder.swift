@@ -65,7 +65,7 @@ public struct PlaceBuilder: Sendable {
             for row in snapshot.rows {
                 guard let source = source(of: row, in: category) else { continue }
                 drafts[row.id, default: Draft(row: row, evidence: [])].evidence.append((category, source, snapshot.date))
-                if row.isWheelchairAccessible, let page = Self.page(of: row) {
+                if row.isWheelchairAccessible, let page = row.mapPage {
                     drafts[row.id]?.extraFacts.append(Fact(value: "wheelchair", source: page, date: snapshot.date))
                 }
                 if category == .secondHand, let name = row.name, let charity = charities.first(where: { $0.runs(shopNamed: name) }) {
@@ -77,8 +77,8 @@ public struct PlaceBuilder: Sendable {
     }
 
     private func add(_ entry: CommunityEntry, to drafts: inout [String: Draft]) {
-        let row = OSMRow(id: entry.place, latitude: entry.lat, longitude: entry.lon, name: entry.name, brand: nil)
-        guard let source = entry.link ?? entry.mapPage else { return }
+        let row = entry.row
+        guard let source = entry.link ?? row.mapPage else { return }
         if entry.isPublished {
             let fact = Fact(value: entry.value, source: source, date: entry.date, by: "community")
             drafts[row.id, default: Draft(row: row, evidence: [])].extraFacts.append(fact)
@@ -91,11 +91,7 @@ public struct PlaceBuilder: Sendable {
     private func source(of row: OSMRow, in category: PlaceCategory) -> URL? {
         category == .fastFashion
             ? row.brand.flatMap { brandSources[$0] }
-            : Self.page(of: row)
-    }
-
-    private static func page(of row: OSMRow) -> URL? {
-        URL(string: "https://www.openstreetmap.org/\(row.id)")
+            : row.mapPage
     }
 
     private func mergeNeighbours(_ drafts: [Draft]) -> [Draft] {

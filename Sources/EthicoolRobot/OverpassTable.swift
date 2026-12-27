@@ -1,3 +1,5 @@
+import Foundation
+
 /// One place as OpenStreetMap describes it.
 public struct OSMRow: Equatable, Sendable {
     /// Type and number, for example `node/123`. Also the path of its page on openstreetmap.org.
@@ -7,6 +9,12 @@ public struct OSMRow: Equatable, Sendable {
     public let name: String?
     public let brand: String?
     public var isWheelchairAccessible = false
+
+    /// Its page on OpenStreetMap, or the spot on the map for a place typed by hand.
+    var mapPage: URL? {
+        let spot = "?mlat=\(latitude)&mlon=\(longitude)#map=19/\(latitude)/\(longitude)"
+        return URL(string: "https://www.openstreetmap.org/" + (id.hasPrefix("typed/") ? spot : id))
+    }
 }
 
 public enum OverpassError: Error, Equatable {

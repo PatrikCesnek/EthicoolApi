@@ -29,13 +29,16 @@ public struct CommunityEntry: Codable, Equatable, Sendable {
     /// False while it waits for confirmations.
     public let isPublished: Bool
 
-    /// Its page on OpenStreetMap, or the spot on the map when it is missing there.
-    var mapPage: URL? {
-        URL(string: "https://www.openstreetmap.org/" + (place.hasPrefix("typed/") ? "?mlat=\(lat)&mlon=\(lon)#map=19/\(lat)/\(lon)" : place))
+    var row: OSMRow { OSMRow(id: place, latitude: lat, longitude: lon, name: name, brand: nil) }
+
+    /// What may stay when collecting fails: without a fresh check nothing that could put people in danger.
+    public static func safe(_ entries: [CommunityEntry], catalog: Catalog) -> [CommunityEntry] {
+        let sensitive = Set(catalog.values.filter { $0.needsApproval == true }.map(\.id))
+        return entries.filter { !sensitive.contains($0.value) }
     }
 }
 
-/// The checked suggestions in one file next to the downloads.
+/// The checked suggestions in one file. Kept apart from the downloads, because its old versions are thrown away.
 public struct CommunityStore: Sendable {
     private let url: URL
 
@@ -51,6 +54,7 @@ public struct CommunityStore: Sendable {
     public func save(_ entries: [CommunityEntry]) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try encoder.encode(entries).write(to: url, options: .atomic)
     }
 }
