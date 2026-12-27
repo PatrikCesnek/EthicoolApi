@@ -7,7 +7,7 @@ struct CatalogTests {
         let catalog = try Fixtures.catalog()
         let texts = catalog.values.flatMap { [$0.title, $0.explanation] } + catalog.tips.map(\.text)
 
-        #expect(texts.count == 36)
+        #expect(texts.count == 42)
         for text in texts {
             #expect(Set(text.keys) == ["en", "de", "cs", "sk"])
             #expect(text.values.allSatisfy { !$0.isEmpty })
@@ -19,6 +19,14 @@ struct CatalogTests {
 
         #expect(Set(catalog.values.map(\.id)).count == catalog.values.count)
         #expect(Set(catalog.tips.map(\.id)).count == catalog.tips.count)
+    }
+
+    @Test func valuesThatCouldHurtPeopleNeedApproval() throws {
+        let values = try Fixtures.catalog().values
+
+        #expect(values.filter { $0.needsApproval == true }.map(\.id) == ["lgbtqWelcoming", "againstDiscrimination"])
+        #expect(values.filter { $0.area == .inclusion }.map(\.id) == ["lgbtqWelcoming", "againstDiscrimination", "disabilityEmployment"])
+        #expect(values.first { $0.id == "locallyOwned" }?.area == .community)
     }
 
     @Test func onlyRealCountryCodesAreListed() throws {
