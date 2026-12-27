@@ -23,13 +23,12 @@ public struct Downloader: Sendable {
         self.sleep = sleep
     }
 
-    public static let live = Downloader(
-        send: { request in
-            let (data, response) = try await URLSession.shared.data(for: request)
-            return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
-        },
-        sleep: { try await Task.sleep(for: $0) }
-    )
+    public static let liveSend: Send = { request in
+        let (data, response) = try await URLSession.shared.data(for: request)
+        return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+    }
+
+    public static let live = Downloader(send: liveSend, sleep: { try await Task.sleep(for: $0) })
 
     public func table(query: String) async throws -> String {
         for pause in Self.pauses {
