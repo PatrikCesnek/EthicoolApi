@@ -110,7 +110,9 @@ export class FakePhone {
   }
 
   async assert(appId: string, clientData: string, counter = ++this.counter): Promise<string> {
-    const authData = joined(await sha256(bytes(appId)), new Uint8Array([0x40, 0, 0, 0, counter]))
+    const count = new Uint8Array(4)
+    new DataView(count.buffer).setUint32(0, counter)
+    const authData = joined(await sha256(bytes(appId)), new Uint8Array([0x40]), count)
     const nonce = await sha256(authData, await sha256(bytes(clientData)))
     return toBase64(cbor({ signature: await sign(this.key, "SHA-256", nonce), authenticatorData: authData }))
   }

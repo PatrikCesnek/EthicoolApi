@@ -29,13 +29,13 @@ export async function suggest(db: D1Database, sender: Sender, body: unknown, now
   requireAvailable(values, sender.country)
   await countAction(db, sender, "suggest", now)
 
-  for (const value of values) {
-    await db.prepare(`INSERT INTO suggestions (place, name, lat, lon, value, link, date) VALUES (?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT DO NOTHING`).bind(place.id, place.name, place.lat, place.lon, value, link, day(now)).run()
-    const saved = await db.prepare("SELECT id FROM suggestions WHERE place = ? AND value = ?")
-      .bind(place.id, value).first<{ id: number }>()
-    if (saved) await vote(db, sender, saved.id)
-  }
+  // Bundled, because every separate call to the database costs computing time, which the free plan limits.
+  const saved = await db.batch<{ id: number }>(values.flatMap((value) => [
+    db.prepare(`INSERT INTO suggestions (place, name, lat, lon, value, link, date) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT DO NOTHING`).bind(place.id, place.name, place.lat, place.lon, value, link, day(now)),
+    db.prepare("SELECT id FROM suggestions WHERE place = ? AND value = ?").bind(place.id, value)
+  ]))
+  await vote(db, sender, saved.flatMap(({ results }) => results.map(({ id }) => id)))
 }
 
 export async function confirm(db: D1Database, sender: Sender, body: unknown, now: Date): Promise<void> {
@@ -47,30 +47,36 @@ export async function confirm(db: D1Database, sender: Sender, body: unknown, now
     .bind(suggestionId).first<{ id: number, value: string }>()
   if (!saved) throw new Refusal(404, "Unknown suggestion")
   requireAvailable([saved.value], sender.country)
-  await vote(db, sender, saved.id)
+  await vote(db, sender, [saved.id])
 }
 
 export async function list(db: D1Database): Promise<SavedSuggestion[]> {
   return (await db.prepare("SELECT * FROM suggestions ORDER BY id").all<SavedSuggestion>()).results
 }
 
-async function vote(db: D1Database, sender: Sender, suggestion: number): Promise<void> {
-  const voter = await signed(sender.secret, `vote ${suggestion} ${sender.keyId}`)
-  await db.batch([
-    db.prepare("INSERT INTO votes (suggestion_id, voter) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(suggestion, voter),
-    db.prepare("UPDATE suggestions SET confirmations = (SELECT COUNT(*) FROM votes WHERE suggestion_id = ?1) WHERE id = ?1")
-      .bind(suggestion)
-  ])
+async function vote(db: D1Database, sender: Sender, suggestions: number[]): Promise<void> {
+  const votes = await Promise.all(suggestions.map(async (suggestion) => {
+    const voter = await signed(sender.secret, `vote ${suggestion} ${sender.keyId}`)
+    return [
+      db.prepare("INSERT INTO votes (suggestion_id, voter) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(suggestion, voter),
+      db.prepare("UPDATE suggestions SET confirmations = (SELECT COUNT(*) FROM votes WHERE suggestion_id = ?1) WHERE id = ?1")
+        .bind(suggestion)
+    ]
+  }))
+  await db.batch(votes.flat())
 }
 
 async function countAction(db: D1Database, sender: Sender, action: keyof typeof dailyLimits, now: Date): Promise<void> {
   const today = day(now)
   const yesterday = day(new Date(now.getTime() - 24 * 60 * 60 * 1000))
   const voter = await signed(sender.secret, `${action} ${today} ${sender.keyId}`)
-  await db.prepare("DELETE FROM limits WHERE day < ?").bind(yesterday).run()
-  const result = await db.prepare(`INSERT INTO limits (day, voter, count) VALUES (?, ?, 1)
-    ON CONFLICT DO UPDATE SET count = count + 1 RETURNING count`).bind(today, voter).first<{ count: number }>()
-  if (!result || result.count > dailyLimits[action]) throw new Refusal(429, "Enough for today")
+  const [, counted] = await db.batch<{ count: number }>([
+    db.prepare("DELETE FROM limits WHERE day < ?").bind(yesterday),
+    db.prepare(`INSERT INTO limits (day, voter, count) VALUES (?, ?, 1)
+      ON CONFLICT DO UPDATE SET count = count + 1 RETURNING count`).bind(today, voter)
+  ])
+  const count = counted?.results[0]?.count
+  if (count === undefined || count > dailyLimits[action]) throw new Refusal(429, "Enough for today")
 }
 
 const day = (date: Date): string => date.toISOString().slice(0, 10)

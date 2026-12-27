@@ -11,9 +11,9 @@ export function testDatabase(): D1Database & { rows(sql: string): Record<string,
     all: async () => ({ results: sqlite.prepare(sql).all(...values).map(plain) }),
     run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...values).changes) } })
   })
-  const batch = async (statements: { run(): Promise<unknown> }[]) => {
+  const batch = async (statements: { all(): Promise<unknown> }[]) => {
     const results = []
-    for (const statement of statements) results.push(await statement.run())
+    for (const statement of statements) results.push(await statement.all())
     return results
   }
   const rows = (sql: string) => sqlite.prepare(sql).all().map(plain) as Record<string, unknown>[]

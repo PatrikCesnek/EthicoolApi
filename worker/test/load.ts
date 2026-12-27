@@ -1,5 +1,5 @@
 /**
- * Load test: 100 phones suggest 100 places at the same moment.
+ * Load test: 100 phones suggest 100 places with five values each, the most work possible, at the same moment.
  * 1. node test/load.ts prepare > phones.sql   (keys go to phones.json)
  * 2. npx wrangler d1 execute ethicool-suggestions --local --file phones.sql
  * 3. node test/load.ts <address> <robot key>
@@ -28,7 +28,7 @@ if (address === "prepare") {
   const times = await Promise.all(phones.map(async (phone, index) => {
     const begin = performance.now()
     const { challenge } = await (await fetch(`${address}/v1/challenge`)).json() as { challenge: string }
-    const body = JSON.stringify({ place: { id: `node/${offset + index + 1}` }, values: ["locallyOwned"], link: "https://example.org" })
+    const body = JSON.stringify({ place: { id: `node/${offset + index + 1}` }, values: ["locallyOwned", "handmade", "organic", "fairTrade", "vegan"], link: "https://example.org" })
     const response = await fetch(`${address}/v1/suggestions`, {
       method: "POST", body,
       headers: {
@@ -36,6 +36,7 @@ if (address === "prepare") {
         "x-assertion": await phone.assert(appId, `POST /v1/suggestions\n${challenge}\n${body}`, Math.floor(Date.now() / 1000))
       }
     })
+    if (response.status !== 201) console.log(response.status, (await response.text()).slice(0, 200))
     return { status: response.status, time: performance.now() - begin }
   }))
   const total = performance.now() - start
