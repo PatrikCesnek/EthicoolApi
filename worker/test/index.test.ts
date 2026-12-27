@@ -19,11 +19,11 @@ function server() {
     return handle(request, env, options.at ?? now, options.root)
   }
   const challenge = async (at = now) => (await (await call("GET", "/v1/challenge", { at })).json() as { challenge: string }).challenge
-  const register = async (phone: FakePhone) => {
-    const text = await challenge()
+  const register = async (phone: FakePhone, given?: string, at = now) => {
+    const text = given ?? await challenge()
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes(text)))
     const attestation = await phone.attest("TEAM.app", hash)
-    return call("POST", "/v1/devices", { root: phone.rootKey, body: JSON.stringify({ keyId: phone.keyId, attestation, challenge: text }) })
+    return call("POST", "/v1/devices", { root: phone.rootKey, at, body: JSON.stringify({ keyId: phone.keyId, attestation, challenge: text }) })
   }
   const headers = async (phone: FakePhone, path: string, body: string, text?: string, counter?: number) => {
     const used = text ?? await challenge()
@@ -52,6 +52,42 @@ test("a phone registers, suggests, and another one confirms", async () => {
   assert.equal((await send(second, "/v1/confirmations", { suggestionId: 1 })).status, 204)
 
   assert.deepEqual((await saved()).map(({ confirmations }) => confirmations), [2])
+})
+
+test("one phone cannot vote several times by spelling its key differently", async () => {
+  const { register, headers, call, saved, db } = server()
+  const phone = await FakePhone.make()
+  await register(phone)
+  const body = JSON.stringify(shop)
+  const signedHeaders = await headers(phone, "/v1/suggestions", body)
+  await call("POST", "/v1/suggestions", { body, headers: signedHeaders })
+  for (const keyId of [phone.keyId.replace(/=+$/, ""), `${phone.keyId.slice(0, 5)} ${phone.keyId.slice(5)}`]) {
+    assert.equal((await call("POST", "/v1/suggestions", { body, headers: { ...signedHeaders, "x-key-id": keyId } })).status, 401)
+  }
+
+  assert.deepEqual((await saved()).map(({ confirmations }) => confirmations), [1])
+  assert.equal(db.rows("SELECT * FROM devices").length, 1)
+})
+
+test("registering needs a fresh challenge from this server", async () => {
+  const { register, challenge, db } = server()
+  const phone = await FakePhone.make()
+
+  assert.equal((await register(phone, "made up")).status, 401)
+  assert.equal((await register(phone, await challenge(), new Date(now.getTime() + 6 * 60_000))).status, 401)
+  assert.deepEqual(db.rows("SELECT * FROM devices"), [])
+})
+
+test("an older request that arrives late is refused", async () => {
+  const { register, headers, call } = server()
+  const phone = await FakePhone.make()
+  await register(phone)
+  const body = JSON.stringify(shop)
+  const send = async (counter: number) =>
+    (await call("POST", "/v1/suggestions", { body, headers: await headers(phone, "/v1/suggestions", body, undefined, counter) })).status
+
+  assert.equal(await send(5), 201)
+  assert.equal(await send(4), 401)
 })
 
 test("an unregistered phone is refused", async () => {

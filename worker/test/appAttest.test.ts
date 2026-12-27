@@ -44,6 +44,8 @@ refuses("a key that was used before", /counter/, async () =>
 refuses("another credential", /credential/, async () =>
   ({ attestation: await phone.attest(appId, clientDataHash, { credential: new Uint8Array(32) }) }))
 refuses("the key id of another phone", /key/, async () => ({ keyId: (await FakePhone.make()).keyId }))
+refuses("another spelling of the key id without padding", /key/, async () => ({ keyId: phone.keyId.replace(/=+$/, "") }))
+refuses("another spelling of the key id with a space", /key/, async () => ({ keyId: ` ${phone.keyId}` }))
 refuses("an expired certificate", /date/, async () => ({ now: new Date("2027-01-02T00:00:00Z") }))
 refuses("text that is not Base64", /./, async () => ({ attestation: "%%%" }))
 refuses("empty data", /./, async () => ({ attestation: "" }))

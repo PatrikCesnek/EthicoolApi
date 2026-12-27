@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS devices (
 
 -- One good value of one place. `place` is an OpenStreetMap number, or `typed/<lat>_<lon>` for a place missing there.
 CREATE TABLE IF NOT EXISTS suggestions (
-  id INTEGER PRIMARY KEY,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
   place TEXT NOT NULL,
   name TEXT,
   lat REAL,

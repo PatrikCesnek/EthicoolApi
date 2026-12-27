@@ -29,10 +29,20 @@ public struct SuggestionCollector: Sendable {
         }
     }
 
+    public struct Result: Sendable {
+        public let entries: [CommunityEntry]
+        /// Set when some reviews could not be created. The entries are complete anyway.
+        public let reviewProblem: (any Error)?
+    }
+
     private struct Answer: Decodable { let suggestions: [Suggestion] }
 
     private static let neededConfirmations = 3
     private static let newReviewsPerRun = 50
+    private static let failuresBeforeGivingUp = 3
+    /// Ten at a time with ten seconds each, so links can never use up the time of the workflow.
+    private static let linkChecksPerRun = 100
+    private static let linkChecksAtOnce = 10
     private static let gone = [404, 410]
 
     private let access: Access
@@ -49,40 +59,83 @@ public struct SuggestionCollector: Sendable {
         board = ReviewBoard(repository: access.reviewRepository, token: access.reviewToken, send: send)
     }
 
-    /// Any problem throws, so the caller keeps the last good list instead of publishing half of it.
-    public func collect(previous: [CommunityEntry]) async throws -> [CommunityEntry] {
+    /// Throws when something needed for a decision is missing, so the caller never publishes from half of the facts.
+    public func collect(previous: [CommunityEntry]) async throws -> Result {
         let suggestions = try await download().filter(isAcceptable)
         let decisions = try await board.decisions()
-        let candidates = suggestions.filter { decisions[$0.id] != .rejected }
-        let places = try await places(for: candidates)
-        let restricted = try await restrictedPlaces(in: candidates)
-        let checked = Set(previous.map(\.id))
+        let remaining = suggestions.filter { !decisions.isRejected(.init($0)) }
+        let places = try await places(for: remaining)
+        let restricted = try await restrictedPlaces(in: remaining)
+        let possible = remaining
+            .filter { places[$0.place]?.name != nil }
+            .filter { values[$0.value]?.unavailableIn == nil || !restricted.contains($0.place) }
+            .sorted(by: isMoreUrgent)
 
-        var entries: [CommunityEntry] = []
-        var newReviews: [(entry: CommunityEntry, confirmations: Int)] = []
-        for suggestion in candidates {
-            guard let place = places[suggestion.place], let name = place.name else { continue }
-            if values[suggestion.value]?.unavailableIn != nil, restricted.contains(suggestion.place) { continue }
-            let link = suggestion.link.flatMap(URL.init)
-            if let link, !checked.contains(suggestion.id), await isGone(link) { continue }
+        let shown = Set(previous.map(\.id))
+        let unchecked = possible.filter { !shown.contains($0.id) && !decisions.known.contains(.init($0)) }
+        let refused = await idsWithoutWorkingLink(unchecked)
+        let checked = possible.filter { !refused.contains($0.id) }
 
-            let isApproved = decisions[suggestion.id] == .approved
-            let needsApproval = suggestion.isTyped || values[suggestion.value]?.needsApproval == true
-            let isConfirmed = !needsApproval && suggestion.confirmations >= Self.neededConfirmations
-            let entry = CommunityEntry(
-                id: suggestion.id, place: suggestion.place, name: name, lat: place.latitude, lon: place.longitude,
-                value: suggestion.value, link: link, date: suggestion.date, isPublished: isApproved || isConfirmed
-            )
-            // What needs approval stays private until then, also as an open suggestion.
-            if isApproved || !needsApproval { entries.append(entry) }
-            if decisions[suggestion.id] == nil { newReviews.append((entry, suggestion.confirmations)) }
+        let entries = checked.compactMap { suggestion in
+            places[suggestion.place].flatMap { entry(for: suggestion, at: $0, isApproved: decisions.isApproved(.init(suggestion))) }
         }
+        let problem = await addReviews(for: checked.filter { !decisions.known.contains(.init($0)) }, places: places)
+        return Result(entries: entries.sorted { $0.id < $1.id }, reviewProblem: problem)
+    }
 
-        for review in newReviews.sorted(by: { $0.confirmations > $1.confirmations }).prefix(Self.newReviewsPerRun) {
-            let title = values[review.entry.value]?.title["en"] ?? review.entry.value
-            try await board.add(review.entry, title: title, confirmations: review.confirmations)
+    private func needsApproval(_ suggestion: Suggestion) -> Bool {
+        suggestion.isTyped || values[suggestion.value]?.needsApproval == true
+    }
+
+    /// What only Patrik can decide comes first, then what most people confirmed.
+    private func isMoreUrgent(_ first: Suggestion, _ second: Suggestion) -> Bool {
+        needsApproval(first) == needsApproval(second)
+            ? first.confirmations > second.confirmations
+            : needsApproval(first)
+    }
+
+    /// Nil for something that has to stay private until it is approved.
+    private func entry(for suggestion: Suggestion, at place: OSMRow, isApproved: Bool) -> CommunityEntry? {
+        guard isApproved || !needsApproval(suggestion), let name = place.name else { return nil }
+        let isPublished = isApproved || suggestion.confirmations >= Self.neededConfirmations
+        // A link can contain a sentence about somebody. The full one is public only after a check by hand.
+        let link = suggestion.link.flatMap(URL.init)
+        let website = link?.host().flatMap { URL(string: "https://\($0)/") }
+        return CommunityEntry(
+            id: suggestion.id, place: suggestion.place, name: name, lat: place.latitude, lon: place.longitude,
+            value: suggestion.value, link: isApproved ? link : isPublished ? website : nil, date: suggestion.date, isPublished: isPublished
+        )
+    }
+
+    private func addReviews(for suggestions: [Suggestion], places: [String: OSMRow]) async -> (any Error)? {
+        var problem: (any Error)?
+        var failures = 0
+        for suggestion in suggestions.prefix(Self.newReviewsPerRun) where failures < Self.failuresBeforeGivingUp {
+            guard let place = places[suggestion.place], let name = place.name, let value = values[suggestion.value] else { continue }
+            do {
+                try await board.add(suggestion, name: name, mapPage: place.mapPage, value: value)
+            } catch {
+                problem = error
+                failures += 1
+            }
         }
-        return entries
+        return problem
+    }
+
+    /// Links that are gone, and those there was no time for today.
+    private func idsWithoutWorkingLink(_ suggestions: [Suggestion]) async -> Set<Int> {
+        let linked = suggestions.compactMap { suggestion in suggestion.link.flatMap(URL.init).map { (id: suggestion.id, link: $0) } }
+        var refused = Set(linked.dropFirst(Self.linkChecksPerRun).map(\.id))
+        let today = Array(linked.prefix(Self.linkChecksPerRun))
+        for start in stride(from: 0, to: today.count, by: Self.linkChecksAtOnce) {
+            await withTaskGroup(of: Int?.self) { group in
+                for item in today[start..<min(start + Self.linkChecksAtOnce, today.count)] {
+                    group.addTask { await isGone(item.link) ? item.id : nil }
+                }
+                for await id in group { if let id { refused.insert(id) } }
+            }
+        }
+        return refused
     }
 
     private func download() async throws -> [Suggestion] {

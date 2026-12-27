@@ -5,6 +5,10 @@ compatibility_date = "2026-12-01"
 # Never add a payment method or the paid plan to this account. At a limit the free plan
 # answers with errors until the next day, and nothing can be charged.
 
+# Requests are never logged: their headers could reveal which phone suggested what.
+[observability]
+enabled = false
+
 [vars]
 APP_ID = "68223M5AWX.com.patrikCesnek.Ethicool"
 
