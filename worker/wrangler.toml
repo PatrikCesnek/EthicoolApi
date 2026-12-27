@@ -15,5 +15,4 @@ APP_ID = "68223M5AWX.com.patrikCesnek.Ethicool"
 [[d1_databases]]
 binding = "DB"
 database_name = "ethicool-suggestions"
-# Set when the database is created, see README.
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "533ce9ff-9d38-472d-8974-be7a06b0b550"
