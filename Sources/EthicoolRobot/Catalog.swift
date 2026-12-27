@@ -15,6 +15,8 @@ public struct Catalog: Codable, Sendable {
         public let isProblem: Bool
         /// Country codes where this value is against the law or showing it could put people in danger.
         public let unavailableIn: [String]?
+        /// True when a wrong entry could hurt people, so a suggestion is only published after a check by hand.
+        public let needsApproval: Bool?
         /// Texts by language code: en, de, cs, sk.
         public let title: [String: String]
         public let explanation: [String: String]

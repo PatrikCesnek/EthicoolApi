@@ -31,7 +31,7 @@ struct TilePublisherTests {
             #expect(tile.places == amsterdam)
             #expect(tile.attribution == "© OpenStreetMap contributors, ODbL 1.0")
             #expect(try self.tile("-34_151", in: directory).places.map(\.id) == ["node/3"])
-            #expect(try Catalog.load(from: directory.appending(path: "v1/catalog.json")).values.count == 12)
+            #expect(try Catalog.load(from: directory.appending(path: "v1/catalog.json")).values.count == 15)
         }
     }
 
