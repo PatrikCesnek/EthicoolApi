@@ -5,6 +5,14 @@ public struct Fact: Codable, Equatable, Sendable {
     public let value: String
     public let source: URL
     public let date: String
+    /// `community` when people who use the app reported it.
+    public var by: String?
+}
+
+/// Something people suggested that is not confirmed yet. It never changes the stars.
+public struct OpenSuggestion: Codable, Equatable, Sendable {
+    public let id: Int
+    public let value: String
 }
 
 /// A place as the app shows it.
@@ -13,9 +21,11 @@ public struct Place: Codable, Equatable, Sendable {
     public let name: String?
     public let lat: Double
     public let lon: Double
-    public let category: PlaceCategory
+    /// The id of the value that decides the icon.
+    public let category: String
     public let score: Double
     public let facts: [Fact]
+    public var suggestions: [OpenSuggestion]?
 }
 
 /// Combines the downloads of all categories into places with facts and stars.
@@ -34,18 +44,21 @@ public struct PlaceBuilder: Sendable {
         self.charities = charities
     }
 
-    public func places(from snapshots: [PlaceCategory: Snapshot]) -> [Place] {
-        mergeNeighbours(drafts(from: snapshots)).map(place).sorted { $0.id < $1.id }
+    public func places(from snapshots: [PlaceCategory: Snapshot], community: [CommunityEntry] = []) -> [Place] {
+        var drafts = drafts(from: snapshots)
+        for entry in community { add(entry, to: &drafts) }
+        return mergeNeighbours(Array(drafts.values)).map(place).sorted { $0.id < $1.id }
     }
 
     private struct Draft {
         var row: OSMRow
         /// In category order, so the first one decides the icon.
         var evidence: [(category: PlaceCategory, source: URL, date: String)]
-        var wheelchairFact: Fact?
+        var extraFacts: [Fact] = []
+        var suggestions: [OpenSuggestion] = []
     }
 
-    private func drafts(from snapshots: [PlaceCategory: Snapshot]) -> [Draft] {
+    private func drafts(from snapshots: [PlaceCategory: Snapshot]) -> [String: Draft] {
         var drafts: [String: Draft] = [:]
         for category in PlaceCategory.allCases {
             guard let snapshot = snapshots[category] else { continue }
@@ -53,14 +66,26 @@ public struct PlaceBuilder: Sendable {
                 guard let source = source(of: row, in: category) else { continue }
                 drafts[row.id, default: Draft(row: row, evidence: [])].evidence.append((category, source, snapshot.date))
                 if row.isWheelchairAccessible, let page = Self.page(of: row) {
-                    drafts[row.id]?.wheelchairFact = Fact(value: "wheelchair", source: page, date: snapshot.date)
+                    drafts[row.id]?.extraFacts.append(Fact(value: "wheelchair", source: page, date: snapshot.date))
                 }
                 if category == .secondHand, let name = row.name, let charity = charities.first(where: { $0.runs(shopNamed: name) }) {
                     drafts[row.id]?.evidence.append((.charity, charity.source, snapshot.date))
                 }
             }
         }
-        return Array(drafts.values)
+        return drafts
+    }
+
+    private func add(_ entry: CommunityEntry, to drafts: inout [String: Draft]) {
+        let row = OSMRow(id: entry.place, latitude: entry.lat, longitude: entry.lon, name: entry.name, brand: nil)
+        guard let source = entry.link ?? entry.mapPage else { return }
+        if entry.isPublished {
+            let fact = Fact(value: entry.value, source: source, date: entry.date, by: "community")
+            drafts[row.id, default: Draft(row: row, evidence: [])].extraFacts.append(fact)
+        } else {
+            let suggestion = OpenSuggestion(id: entry.id, value: entry.value)
+            drafts[row.id, default: Draft(row: row, evidence: [])].suggestions.append(suggestion)
+        }
     }
 
     private func source(of row: OSMRow, in category: PlaceCategory) -> URL? {
@@ -86,7 +111,8 @@ public struct PlaceBuilder: Sendable {
             let nearby = merged.indices.reversed().prefix { merged[$0].row.latitude >= lowest }
             if let match = nearby.first(where: { distance(merged[$0].row, draft.row) <= Self.mergeDistance }) {
                 merged[match].evidence += draft.evidence
-                merged[match].wheelchairFact = merged[match].wheelchairFact ?? draft.wheelchairFact
+                merged[match].extraFacts += draft.extraFacts
+                merged[match].suggestions += draft.suggestions
                 if draft.row.id < merged[match].row.id { merged[match].row = draft.row }
             } else {
                 merged.append(draft)
@@ -114,15 +140,17 @@ public struct PlaceBuilder: Sendable {
                 facts.append(Fact(value: value, source: best.source, date: best.date))
             }
         }
-        if let wheelchairFact = draft.wheelchairFact { facts.append(wheelchairFact) }
+        for fact in draft.extraFacts where !facts.contains(where: { $0.value == fact.value }) { facts.append(fact) }
+        let suggestions = draft.suggestions.filter { open in !facts.contains { $0.value == open.value } }
         return Place(
             id: draft.row.id,
             name: draft.row.name,
             lat: draft.row.latitude.roundedToFiveDecimals,
             lon: draft.row.longitude.roundedToFiveDecimals,
-            category: evidence[0].category,
+            category: evidence.first?.category.rawValue ?? facts.first?.value ?? suggestions.first?.value ?? "",
             score: Score.stars(for: facts.compactMap { values[$0.value] }),
-            facts: facts
+            facts: facts,
+            suggestions: suggestions.isEmpty ? nil : suggestions
         )
     }
 }

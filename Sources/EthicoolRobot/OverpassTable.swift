@@ -21,8 +21,23 @@ public enum OverpassTable {
     private static let columnCounts = 7...8
 
     public static func query(filters: [String]) -> String {
-        let searches = filters.map { "nwr\($0);" }.joined()
-        return #"[out:csv(::type,::id,::lat,::lon,::count,name,"brand:wikidata",wheelchair;true;"\t")][timeout:180];"#
+        query(searches: filters.map { "nwr\($0);" }.joined())
+    }
+
+    /// Asks for places by their numbers, such as `node/123`.
+    public static func query(ids: [String]) -> String {
+        query(searches: searches(ids: ids))
+    }
+
+    private static func searches(ids: [String]) -> String {
+        let byType = Dictionary(grouping: ids.map { $0.split(separator: "/") }) { $0[0] }
+        return byType.sorted { $0.key < $1.key }
+            .map { type, parts in "\(type)(id:\(parts.map { $0[1] }.joined(separator: ",")));" }
+            .joined()
+    }
+
+    private static func query(searches: String) -> String {
+        #"[out:csv(::type,::id,::lat,::lon,::count,name,"brand:wikidata",wheelchair;true;"\t")][timeout:180];"#
             + "(\(searches))->.a;.a out center;.a out count;"
     }
 
@@ -43,8 +58,15 @@ public enum OverpassTable {
 
     /// Asks which of the places lie in the given countries. The countries come back too, see `excludedIDs`.
     public static func query(filters: [String], in countries: [String]) -> String {
-        let searches = filters.map { "nwr\($0);" }.joined()
-        return #"[out:csv(::type,::id,::count,"ISO3166-1";true;"\t")][timeout:180];"#
+        query(searches: filters.map { "nwr\($0);" }.joined(), in: countries)
+    }
+
+    public static func query(ids: [String], in countries: [String]) -> String {
+        query(searches: searches(ids: ids), in: countries)
+    }
+
+    private static func query(searches: String, in countries: [String]) -> String {
+        #"[out:csv(::type,::id,::count,"ISO3166-1";true;"\t")][timeout:180];"#
             + #"area["ISO3166-1"~"^(\#(countries.joined(separator: "|")))$"]->.c;.c out;"#
             + "(\(searches))->.p;nwr.p(area.c)->.a;.a out ids;.a out count;"
     }

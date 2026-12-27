@@ -45,6 +45,17 @@ jobs:
         timeout-minutes: 65
         run: .build/release/ethicool-robot refresh ${{ inputs.all && '--all' || '' }} --data work/data
 
+      # Suggestions from the app. When this fails, the last good list stays.
+      - name: Collect suggestions
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          SUGGESTIONS_URL: ${{ vars.SUGGESTIONS_URL }}
+          ROBOT_KEY: ${{ secrets.ROBOT_KEY }}
+          REVIEW_REPOSITORY: ${{ vars.REVIEW_REPOSITORY }}
+          REVIEW_TOKEN: ${{ secrets.REVIEW_TOKEN }}
+        run: .build/release/ethicool-robot collect --data work/data
+
       - name: Save data
         working-directory: work/data
         run: |
