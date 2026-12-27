@@ -3,3 +3,8 @@
 .DS_Store
 work/
 .superpowers/
+node_modules/
+.wrangler/
+.dev.vars
+phones.json
+phones.sql
