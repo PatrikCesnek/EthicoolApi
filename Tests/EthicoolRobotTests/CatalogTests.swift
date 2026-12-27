@@ -7,7 +7,7 @@ struct CatalogTests {
         let catalog = try Fixtures.catalog()
         let texts = catalog.values.flatMap { [$0.title, $0.explanation] } + catalog.tips.map(\.text)
 
-        #expect(texts.count == 36)
+        #expect(texts.count == 42)
         for text in texts {
             #expect(Set(text.keys) == ["en", "de", "cs", "sk"])
             #expect(text.values.allSatisfy { !$0.isEmpty })
@@ -21,20 +21,31 @@ struct CatalogTests {
         #expect(Set(catalog.tips.map(\.id)).count == catalog.tips.count)
     }
 
+    @Test func valuesThatCouldHurtPeopleNeedApproval() throws {
+        let values = try Fixtures.catalog().values
+
+        #expect(values.filter { $0.needsApproval == true }.map(\.id) == ["lgbtqWelcoming", "againstDiscrimination"])
+        #expect(values.filter { $0.area == .inclusion }.map(\.id) == ["lgbtqWelcoming", "againstDiscrimination", "disabilityEmployment"])
+        #expect(values.first { $0.id == "locallyOwned" }?.area == .community)
+    }
+
     @Test func onlyRealCountryCodesAreListed() throws {
         let known = Set(Locale.Region.isoRegions.map(\.identifier))
         let restricted = try Fixtures.catalog().values.filter { $0.unavailableIn != nil }
 
-        #expect(restricted.map(\.id) == ["lgbtqWelcoming"])
-        #expect(restricted[0].unavailableIn?.count == RestrictedCountries.all.count)
-        #expect(known.isSuperset(of: restricted[0].unavailableIn ?? []))
+        // Also discrimination: a group for LGBTQ+ people could be added under that name.
+        #expect(restricted.map(\.id) == ["lgbtqWelcoming", "againstDiscrimination"])
+        for value in restricted {
+            #expect(value.unavailableIn?.count == RestrictedCountries.all.count)
+            #expect(known.isSuperset(of: value.unavailableIn ?? []))
+        }
     }
 
     @Test(arguments: RestrictedCountries.all)
-    func lgbtqPlacesAreNotAvailable(country: String) throws {
-        let value = try #require(try Fixtures.catalog().values.first { $0.id == "lgbtqWelcoming" })
-
-        #expect(value.unavailableIn?.contains(country) == true)
+    func sensitiveValuesAreNotAvailable(country: String) throws {
+        for value in try Fixtures.catalog().values where value.needsApproval == true {
+            #expect(value.unavailableIn?.contains(country) == true, "\(value.id)")
+        }
     }
 
     @Test func everyCharityHasNamesAndASecureSource() throws {

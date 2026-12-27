@@ -22,7 +22,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 110
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -45,6 +45,38 @@ jobs:
         timeout-minutes: 65
         run: .build/release/ethicool-robot refresh ${{ inputs.all && '--all' || '' }} --data work/data
 
+      # The last checked suggestions. The branch has only one commit, so removed ones do not stay readable.
+      - name: Load suggestions
+        run: |
+          mkdir -p work/community
+          if git fetch --depth 1 origin community; then
+            git show FETCH_HEAD:community.json > work/community/community.json
+          fi
+
+      # When this fails, only entries that cannot hurt anybody stay, and the last step reports it.
+      - name: Collect suggestions
+        id: collect
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          SUGGESTIONS_URL: ${{ vars.SUGGESTIONS_URL }}
+          ROBOT_KEY: ${{ secrets.ROBOT_KEY }}
+          REVIEW_REPOSITORY: ${{ vars.REVIEW_REPOSITORY }}
+          REVIEW_TOKEN: ${{ secrets.REVIEW_TOKEN }}
+        run: .build/release/ethicool-robot collect --community work/community
+
+      - name: Save suggestions
+        if: hashFiles('work/community/community.json') != ''
+        env:
+          GIT_AUTHOR_NAME: ethicool-robot
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: ethicool-robot
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          file=$(git hash-object -w work/community/community.json)
+          tree=$(printf '100644 blob %s\tcommunity.json\n' "$file" | git mktree)
+          git push --force origin "$(git commit-tree "$tree" -m 'data: suggestions'):refs/heads/community"
+
       - name: Save data
         working-directory: work/data
         run: |
@@ -55,7 +87,7 @@ jobs:
           git push
 
       - name: Create files
-        run: .build/release/ethicool-robot publish --data work/data --output work/site
+        run: .build/release/ethicool-robot publish --data work/data --community work/community --output work/site
 
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -63,6 +95,14 @@ jobs:
       - uses: actions/deploy-pages@v5
         id: deploy
 
+      # Fails on purpose, so GitHub sends an email.
+      - name: Report failed suggestions
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "Collecting suggestions failed, see the step above. Decisions made since then are not online yet."
+          exit 1
+
       # Fails on purpose when data is too old, so GitHub sends an email.
       - name: Check age
+        if: always() && steps.deploy.outcome == 'success'
         run: .build/release/ethicool-robot check --data work/data

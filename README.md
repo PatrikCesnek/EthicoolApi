@@ -58,6 +58,22 @@ Many charity shops are only marked as second hand on OpenStreetMap. Second hand 
 - **A place is wrong or missing:** correct it on [OpenStreetMap](https://www.openstreetmap.org). It appears here within about a week.
 - **A brand, a text or a score is wrong:** open an issue with a link to a public source.
 
+## Suggestions from people
+
+The app sends suggestions to a small Cloudflare Worker (`worker/`), which accepts only requests signed by the real app. Once a day the robot collects them, looks each place up on OpenStreetMap and opens an issue in a **private** review repository.
+
+- Most values are published after three confirmations or with the label `approved`.
+- `needsApproval` values and places typed by hand are published only with the label `approved`.
+- The label `rejected` hides a suggestion at the next refresh. It always wins and counts for the place and value, whatever link is tried next.
+- Links are published in full only after `approved`. Otherwise only the website's address is shown.
+- The list is on the branch `community`, which has only one commit, so removed entries do not stay in its history.
+- When collecting fails, everything that needs approval is taken offline until it works again, and GitHub sends an email.
+- Nothing says who suggested what. The votes in the database are one-way codes.
+
+Settings of this repository: variables `SUGGESTIONS_URL` and `REVIEW_REPOSITORY`, secrets `ROBOT_KEY` and `REVIEW_TOKEN` (issues of the review repository only). Without them this step is skipped.
+
+**Cost:** the Cloudflare account has no payment method and stays on the free plan. At a limit it answers with errors until the next day.
+
 ## Development
 
 Needs Swift 6. There are no dependencies.
@@ -65,7 +81,11 @@ Needs Swift 6. There are no dependencies.
 ```bash
 swift test
 swift run ethicool-robot refresh --only fairTrade --data work/data
-swift run ethicool-robot publish --data work/data --output work/site
+swift run ethicool-robot publish --data work/data --community work/community --output work/site
+```
+
+```bash
+cd worker && npm ci && npm run check && npm test   # needs Node 24
 ```
 
 - **Branches:** `main` <- `develop` <- `feature/*`. The robot saves its downloads on the separate `data` branch.

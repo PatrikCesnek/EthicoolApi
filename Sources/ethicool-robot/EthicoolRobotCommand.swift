@@ -6,7 +6,8 @@ struct EthicoolRobotCommand {
     private static let usage = """
         Usage (run from the project folder):
           ethicool-robot refresh [--all | --only <category>] --data <folder>
-          ethicool-robot publish --data <folder> --output <folder>
+          ethicool-robot collect --community <folder>
+          ethicool-robot publish --data <folder> --community <folder> --output <folder>
           ethicool-robot check --data <folder>
         Categories: \(PlaceCategory.allCases.map(\.rawValue).joined(separator: ", "))
         """
@@ -15,7 +16,8 @@ struct EthicoolRobotCommand {
         case refreshOldest(data: URL)
         case refreshAll(data: URL)
         case refreshOnly(PlaceCategory, data: URL)
-        case publish(data: URL, output: URL)
+        case collect(community: URL)
+        case publish(data: URL, community: URL, output: URL)
         case check(data: URL)
 
         init?(_ arguments: [String]) {
@@ -27,8 +29,12 @@ struct EthicoolRobotCommand {
             case 5 where arguments[0] == "refresh" && arguments[1] == "--only" && arguments[3] == "--data":
                 guard let category = PlaceCategory(rawValue: arguments[2]) else { return nil }
                 self = .refreshOnly(category, data: URL(filePath: arguments[4]))
-            case 5 where arguments[0] == "publish" && arguments[1] == "--data" && arguments[3] == "--output":
-                self = .publish(data: URL(filePath: arguments[2]), output: URL(filePath: arguments[4]))
+            case 3 where arguments[0] == "collect" && arguments[1] == "--community":
+                self = .collect(community: URL(filePath: arguments[2]))
+            case 7 where arguments[0] == "publish" && arguments[1] == "--data" && arguments[3] == "--community" && arguments[5] == "--output":
+                self = .publish(
+                    data: URL(filePath: arguments[2]), community: URL(filePath: arguments[4]), output: URL(filePath: arguments[6])
+                )
             case 3 where arguments[0] == "check" && arguments[1] == "--data":
                 self = .check(data: URL(filePath: arguments[2]))
             default:
@@ -72,11 +78,30 @@ struct EthicoolRobotCommand {
         case .refreshOnly(let category, let data):
             try await refresh(data).refresh(category, today: today)
             print("Refreshed \(category.rawValue)")
-        case .publish(let data, let output):
+        case .collect(let community):
+            let store = CommunityStore(directory: community)
+            guard let access = SuggestionCollector.Access(environment: ProcessInfo.processInfo.environment) else {
+                print("Suggestions are not set up yet")
+                return
+            }
+            let collector = SuggestionCollector(access: access, catalog: catalog, send: Downloader.liveSend, downloader: .live)
+            do {
+                let result = try await collector.collect(previous: store.load())
+                try store.save(result.entries)
+                // Only numbers: the log of the workflow is public.
+                print("Published \(result.entries.count { $0.isPublished }), open \(result.entries.count { !$0.isPublished })")
+                if let problem = result.reviewProblem { throw problem }
+            } catch {
+                try store.save(CommunityEntry.safe(store.load(), catalog: catalog))
+                throw error
+            }
+        case .publish(let data, let community, let output):
             let store = SnapshotStore(directory: data)
             let snapshots = try PlaceCategory.allCases.reduce(into: [:]) { $0[$1] = try store.load($1) }
             let charities = try Charity.load(from: config.appending(path: "charities.json"))
-            let places = PlaceBuilder(catalog: catalog, brands: brands, charities: charities).places(from: snapshots)
+            let places = PlaceBuilder(catalog: catalog, brands: brands, charities: charities).places(
+                from: snapshots, community: try CommunityStore(directory: community).load()
+            )
             guard !places.isEmpty else {
                 print("Nothing to publish. The current version stays online.")
                 exit(1)

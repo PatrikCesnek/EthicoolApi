@@ -9,9 +9,9 @@ struct PlaceBuilderTests {
         OSMRow(id: id, latitude: latitude, longitude: longitude, name: name, brand: brand)
     }
 
-    private func places(_ rows: [PlaceCategory: [OSMRow]]) throws -> [Place] {
+    private func places(_ rows: [PlaceCategory: [OSMRow]], community: [CommunityEntry] = []) throws -> [Place] {
         PlaceBuilder(catalog: try Fixtures.catalog(), brands: try Fixtures.brands(), charities: try Fixtures.charities())
-            .places(from: rows.mapValues { Snapshot(rows: $0, date: date) })
+            .places(from: rows.mapValues { Snapshot(rows: $0, date: date) }, community: community)
     }
 
     /// Moves north by the given distance. One degree of latitude is about 111,195 m.
@@ -23,7 +23,7 @@ struct PlaceBuilderTests {
 
         let place = try #require(places.first)
         #expect(places.count == 1)
-        #expect(place.category == .organic)
+        #expect(place.category == "organic")
         #expect(place.score == 4.0)
         #expect(place.lat == 50.12346)
         #expect(place.facts == ["organic", "localFood"].map {
@@ -43,7 +43,7 @@ struct PlaceBuilderTests {
     func aKnownCharityTaggedOnlyAsSecondHandIsACharity(name: String) throws {
         let place = try #require(try places([.secondHand: [row("node/1", name)]]).first)
 
-        #expect(place.category == .charity)
+        #expect(place.category == "charity")
         #expect(place.score == 4.5)
         #expect(place.facts.map(\.value) == ["charity", "secondHand"])
         #expect(place.facts.map { $0.source.host() } == ["en.wikipedia.org", "www.openstreetmap.org"])
@@ -55,7 +55,55 @@ struct PlaceBuilderTests {
 
         #expect(place.facts.map(\.value) == ["secondHand", "wheelchair"])
         #expect(place.score == 4)
-        #expect(place.category == .secondHand)
+        #expect(place.category == "secondHand")
+    }
+
+    private func entry(
+        _ id: Int, _ place: String, _ value: String, isPublished: Bool = true, link: String? = "https://example.org", latitude: Double = 50
+    ) -> CommunityEntry {
+        CommunityEntry(
+            id: id, place: place, name: "Retro", lat: latitude, lon: 14, value: value,
+            link: link.flatMap(URL.init), date: "2026-12-20", isPublished: isPublished
+        )
+    }
+
+    @Test func confirmedSuggestionsAddFactsAndStars() throws {
+        let place = try #require(try places(
+            [.secondHand: [row("node/1", "Retro")]], community: [entry(1, "node/1", "locallyOwned"), entry(2, "node/1", "secondHand")]
+        ).first)
+
+        #expect(place.facts.map(\.value) == ["secondHand", "locallyOwned"])
+        #expect(place.facts.map(\.by) == [nil, "community"])
+        #expect(place.score == 4.5)
+        #expect(place.category == "secondHand")
+        #expect(place.suggestions == nil)
+    }
+
+    @Test func aPlaceOnlyPeopleKnowAppears() throws {
+        let place = try #require(try places([:], community: [entry(1, "node/5", "disabilityEmployment")]).first)
+
+        #expect(place.category == "disabilityEmployment")
+        #expect(place.score == 4)
+        #expect(place.facts.first?.source.absoluteString == "https://example.org")
+    }
+
+    @Test func openSuggestionsNeverChangeTheStars() throws {
+        let both = try places([.secondHand: [row("node/1", "Retro")]], community: [
+            entry(1, "node/1", "locallyOwned", isPublished: false), entry(2, "node/9", "handmade", isPublished: false, latitude: 51)
+        ])
+
+        #expect(both.map(\.score) == [4, 2.5])
+        #expect(both.map(\.facts.count) == [1, 0])
+        #expect(both.map { $0.suggestions?.map(\.value) } == [["locallyOwned"], ["handmade"]])
+        #expect(both.map { $0.suggestions?.map(\.id) } == [[1], [2]])
+    }
+
+    @Test func aFactWithoutLinkPointsToTheMap() throws {
+        let place = try #require(try places([:], community: [entry(1, "node/5", "wheelchair", link: nil)]).first)
+
+        #expect(place.facts.first?.source.absoluteString == "https://www.openstreetmap.org/node/5")
+        let typed = try #require(try places([:], community: [entry(1, "typed/50.0000_14.0000", "wheelchair", link: nil)]).first)
+        #expect(typed.facts.first?.source.absoluteString == "https://www.openstreetmap.org/?mlat=50.0&mlon=14.0#map=19/50.0/14.0")
     }
 
     @Test func charityNamesCountOnlyForSecondHandShops() throws {

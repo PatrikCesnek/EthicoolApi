@@ -206,6 +206,7 @@
         "ZM",
         "ZW"
       ],
+      "needsApproval": true,
       "title": {
         "en": "LGBTQ+ welcoming",
         "de": "LGBTQ+ willkommen",
@@ -217,6 +218,124 @@
         "de": "Dieser Ort ist als offen für LGBTQ+-Menschen eingetragen.",
         "cs": "Toto místo je vedeno jako otevřeně vstřícné k LGBTQ+ lidem.",
         "sk": "Toto miesto je vedené ako otvorene ústretové k LGBTQ+ ľuďom."
+      }
+    },
+    {
+      "id": "againstDiscrimination",
+      "area": "inclusion",
+      "isProblem": false,
+      "unavailableIn": [
+        "AE",
+        "AF",
+        "BD",
+        "BF",
+        "BG",
+        "BH",
+        "BI",
+        "BN",
+        "BY",
+        "CD",
+        "CM",
+        "CN",
+        "DZ",
+        "EG",
+        "EH",
+        "ER",
+        "ET",
+        "GD",
+        "GE",
+        "GH",
+        "GM",
+        "GN",
+        "GY",
+        "HU",
+        "ID",
+        "IQ",
+        "IR",
+        "JM",
+        "JO",
+        "KE",
+        "KG",
+        "KI",
+        "KM",
+        "KW",
+        "KZ",
+        "LB",
+        "LK",
+        "LR",
+        "LY",
+        "MA",
+        "ML",
+        "MM",
+        "MR",
+        "MV",
+        "MW",
+        "MY",
+        "NE",
+        "NG",
+        "OM",
+        "PG",
+        "PK",
+        "PS",
+        "PY",
+        "QA",
+        "RU",
+        "SA",
+        "SB",
+        "SD",
+        "SG",
+        "SL",
+        "SN",
+        "SO",
+        "SS",
+        "SY",
+        "SZ",
+        "TD",
+        "TG",
+        "TM",
+        "TN",
+        "TO",
+        "TR",
+        "TT",
+        "TV",
+        "TZ",
+        "UG",
+        "UZ",
+        "VC",
+        "WS",
+        "YE",
+        "ZM",
+        "ZW"
+      ],
+      "needsApproval": true,
+      "title": {
+        "en": "Works against discrimination",
+        "de": "Setzt sich gegen Diskriminierung ein",
+        "cs": "Bojuje proti diskriminaci",
+        "sk": "Bojuje proti diskriminácii"
+      },
+      "explanation": {
+        "en": "A place that stands up for people who are treated unfairly. Added by people who use this app.",
+        "de": "Ein Ort, der sich für Menschen einsetzt, die ungerecht behandelt werden. Eingetragen von Menschen, die diese App nutzen.",
+        "cs": "Místo, které se zastává lidí, s nimiž se zachází nespravedlivě. Přidávají ho lidé, kteří používají tuto aplikaci.",
+        "sk": "Miesto, ktoré sa zastáva ľudí, s ktorými sa zaobchádza nespravodlivo. Pridávajú ho ľudia, ktorí používajú túto aplikáciu."
+      }
+    },
+    {
+      "id": "disabilityEmployment",
+      "area": "inclusion",
+      "isProblem": false,
+      "title": {
+        "en": "Employs people with disabilities",
+        "de": "Beschäftigt Menschen mit Behinderung",
+        "cs": "Zaměstnává lidi s postižením",
+        "sk": "Zamestnáva ľudí so zdravotným postihnutím"
+      },
+      "explanation": {
+        "en": "People with disabilities work here. Added by people who use this app.",
+        "de": "Hier arbeiten Menschen mit Behinderung. Eingetragen von Menschen, die diese App nutzen.",
+        "cs": "Pracují tu lidé s postižením. Přidávají ho lidé, kteří používají tuto aplikaci.",
+        "sk": "Pracujú tu ľudia so zdravotným postihnutím. Pridávajú ho ľudia, ktorí používajú túto aplikáciu."
       }
     },
     {
@@ -251,6 +370,23 @@
         "de": "Als von einer Genossenschaft oder Gemeinschaft betrieben eingetragen.",
         "cs": "Vedeno jako provozované družstvem nebo komunitou.",
         "sk": "Vedené ako prevádzkované družstvom alebo komunitou."
+      }
+    },
+    {
+      "id": "locallyOwned",
+      "area": "community",
+      "isProblem": false,
+      "title": {
+        "en": "Locally owned",
+        "de": "In lokalem Besitz",
+        "cs": "Místní majitel",
+        "sk": "Miestny majiteľ"
+      },
+      "explanation": {
+        "en": "Owned by people from the area, not by a large chain. Added by people who use this app.",
+        "de": "Gehört Menschen aus der Umgebung, keiner großen Kette. Eingetragen von Menschen, die diese App nutzen.",
+        "cs": "Patří lidem z okolí, ne velkému řetězci. Přidávají ho lidé, kteří používají tuto aplikaci.",
+        "sk": "Patrí ľuďom z okolia, nie veľkému reťazcu. Pridávajú ho ľudia, ktorí používajú túto aplikáciu."
       }
     },
     {

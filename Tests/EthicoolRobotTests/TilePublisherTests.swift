@@ -5,7 +5,7 @@ import Testing
 struct TilePublisherTests {
     private func place(_ id: String, _ latitude: Double, _ longitude: Double) -> Place {
         let fact = Fact(value: "organic", source: URL(string: "https://www.openstreetmap.org/\(id)")!, date: "2026-12-25")
-        return Place(id: id, name: "Shop", lat: latitude, lon: longitude, category: .organic, score: 3.5, facts: [fact])
+        return Place(id: id, name: "Shop", lat: latitude, lon: longitude, category: "organic", score: 3.5, facts: [fact])
     }
 
     private func tile(_ name: String, in directory: URL) throws -> Tile {
@@ -31,7 +31,7 @@ struct TilePublisherTests {
             #expect(tile.places == amsterdam)
             #expect(tile.attribution == "© OpenStreetMap contributors, ODbL 1.0")
             #expect(try self.tile("-34_151", in: directory).places.map(\.id) == ["node/3"])
-            #expect(try Catalog.load(from: directory.appending(path: "v1/catalog.json")).values.count == 12)
+            #expect(try Catalog.load(from: directory.appending(path: "v1/catalog.json")).values.count == 15)
         }
     }
 
